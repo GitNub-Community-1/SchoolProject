@@ -1,0 +1,48 @@
+﻿@page "/login"
+@using System.Net
+@using Microsoft.AspNetCore.Components
+@using Models
+@using Domain.Dtos
+@using Infrastructure.Services
+@using WebAPIWithJWTAndIdentity.Response
+@inject NavigationManager NavigationManager
+@inject IAccountService AccountService
+@inject IHttpContextAccessor HttpContextAccessor
+@rendermode  InteractiveServer
+
+
+<div class="login-container">
+    <h2>Вход в систему</h2>
+
+    <input @bind="Username_" placeholder="Логин" />
+    <input type="password" @bind="Password_" placeholder="Пароль" />
+
+    <button @onclick="HandleLogin">Войти</button>
+
+    @if (ShowNotification)
+    {
+        <div class="notification">✅ Логин выполнен!</div>
+    }
+</div>
+
+@code {
+    private string Username_ { get; set; }
+    private string Password_ { get; set; }
+    private bool ShowNotification { get; set; }  = false;
+    private async Task HandleLogin()
+    {
+        var response = await AccountService.Login(new LoginDto(){Username = Username_, Password = Password_}, HttpContextAccessor.HttpContext);
+        if (response.StatusCode == (int)HttpStatusCode.OK)
+        {
+            // редирект на главную
+            ShowNotification = true;
+            NavigationManager.NavigateTo("/somonstore");
+        }
+        else
+        {
+            // показать ошибку
+        }
+    }
+
+
+}

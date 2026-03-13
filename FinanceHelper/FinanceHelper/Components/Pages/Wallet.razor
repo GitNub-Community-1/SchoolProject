@@ -1,0 +1,283 @@
+﻿@page "/wallets"
+@using FinanceHelper.Models.Dtos
+@using FinanceHelper.Models.Enums
+@using System.ComponentModel.DataAnnotations
+@using Infrastructure.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IWalletService WalletService
+@inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager Nav
+
+<PageTitle>Кошельки</PageTitle>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<div class="wallets-page">
+    <div class="container py-4">
+        
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div>
+                <h2 class="fw-bold mb-1">Мои счета</h2>
+                <p class="text-muted">Управляйте вашими финансами в одном месте</p>
+            </div>
+            <button class="add-wallet-btn" @onclick="ShowCreateModal">
+                <i class="bi bi-plus-lg"></i>
+                <span>Новый счет</span>
+            </button>
+        </div>
+
+        <div class="row g-4">
+            @if (isLoading)
+            {
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                </div>
+            }
+            else
+            {
+                @foreach (var wallet in wallets)
+                {
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="wallet-card-wrapper" style="--card-color: @wallet.ColorHex">
+                            <div class="wallet-card-inner">
+                                <div class="card-top">
+                                    <div class="chip"></div>
+                                    <i class="bi bi-wifi-2"></i>
+                                </div>
+                                <div class="card-body-content">
+                                    <span class="wallet-name">@wallet.Name</span>
+                                    <h3 class="wallet-balance">@wallet.Balance.ToString("N2") <small>@wallet.Currency</small></h3>
+                                </div>
+                                <div class="card-footer-content">
+                                    <span class="card-number">•••• •••• •••• @wallet.Id.ToString("D4")</span>
+                                    @* Кнопка удаления прямо на карте *@
+                                    <button class="delete-btn" 
+                                            style="position: relative; z-index: 100; cursor: pointer;" 
+                                            @onclick="() => ConfirmDelete(wallet.Id)" 
+                                            @onclick:stopPropagation="true">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="add-placeholder-card" @onclick="ShowCreateModal">
+                    <i class="bi bi-plus-circle-dotted"></i>
+                    <span>Добавить новый кошелек</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- МОДАЛКА СОЗДАНИЯ (ТВОЯ ОРИГИНАЛЬНАЯ) --- *@
+@if (isModalVisible)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal d-block show animate-slide-up" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-modal">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Новый кошелек</h5>
+                    <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                </div>
+                <EditForm Model="createModel" OnValidSubmit="HandleCreate">
+                    <DataAnnotationsValidator />
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Название счета</label>
+                            <InputText @bind-Value="createModel.Name" class="form-control-custom" placeholder="Например: Visa Gold" />
+                            <ValidationMessage For="@(() => createModel.Name)" />
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label small text-muted">Начальный баланс</label>
+                                <InputNumber @bind-Value="createModel.InitialBalance" class="form-control-custom" />
+                                <ValidationMessage For="@(() => createModel.InitialBalance)" />
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label small text-muted">Валюта</label>
+                                <InputSelect @bind-Value="createModel.Currency" class="form-control-custom">
+                                    @foreach (var curr in Enum.GetValues<Currency>())
+                                    {
+                                        <option value="@curr">@curr</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Цвет оформления</label>
+                            <div class="color-picker-grid">
+                                @foreach (var color in presetColors)
+                                {
+                                    <div class="color-circle @(createModel.ColorHex == color ? "active" : "")" 
+                                         style="background-color: @color" 
+                                         @onclick="() => createModel.ColorHex = color">
+                                    </div>
+                                }
+                                <InputText @bind-Value="createModel.ColorHex" class="form-control-custom mt-2" placeholder="#HEX код" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn-cancel-action" @onclick="CloseModal">Отмена</button>
+                        <button type="submit" class="btn-create-submit">Создать счет</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@* --- МОДАЛКА ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ --- *@
+@if (isDeleteModalVisible)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal d-block show animate-pop-in" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content glass-modal border-danger-subtle">
+                <div class="modal-body text-center py-4">
+                    <div class="text-danger mb-3">
+                        <i class="bi bi-exclamation-octagon" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="fw-bold">Удалить счет?</h5>
+                    <p class="text-muted small">Данные будут стерты навсегда.</p>
+                    <div class="d-flex gap-2 justify-content-center mt-4">
+                        <button class="btn-cancel-action" style="background:#e2e8f0; color:#475569" @onclick="() => isDeleteModalVisible = false">Нет</button>
+                        <button class="btn-create-submit" style="background:#ef4444" @onclick="ExecuteDelete">Да, удалить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    /* ТВОИ ОРИГИНАЛЬНЫЕ СТИЛИ */
+    :root { --bg-color: #f0f2f5; --primary-font: 'Inter', sans-serif; }
+    .wallets-page { background: var(--bg-color); min-height: 100vh; font-family: var(--primary-font); }
+
+    .wallet-card-wrapper { perspective: 1000px; transition: transform 0.3s ease; }
+    .wallet-card-wrapper:hover { transform: translateY(-10px); }
+
+    .wallet-card-inner {
+        background: linear-gradient(135deg, var(--card-color), rgba(0,0,0,0.2));
+        height: 220px; border-radius: 24px; padding: 25px; color: white;
+        position: relative; display: flex; flex-direction: column; justify-content: space-between;
+        box-shadow: 0 10px 30px -5px var(--card-color); overflow: hidden;
+    }
+
+    .wallet-card-inner::after {
+        content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%); transform: rotate(30deg);
+    }
+
+    .chip { width: 45px; height: 35px; background: linear-gradient(135deg, #ffd700, #b8860b); border-radius: 6px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .wallet-name { font-size: 0.9rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
+    .wallet-balance { font-size: 2rem; font-weight: 700; margin-top: 5px; }
+    .card-footer-content { display: flex; justify-content: space-between; align-items: center; }
+    .card-number { font-family: 'Courier New', monospace; letter-spacing: 2px; }
+
+    .delete-btn {
+        background: rgba(255,255,255,0.2); border: none; color: white;
+        width: 35px; height: 35px; border-radius: 10px; backdrop-filter: blur(5px); transition: 0.3s;
+    }
+    .delete-btn:hover { background: #ff4d4f; }
+
+    .add-wallet-btn {
+        background: #6366f1; color: white; border: none; padding: 12px 24px;
+        border-radius: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px;
+    }
+
+    .add-placeholder-card {
+        height: 220px; border: 2px dashed #cbd5e1; border-radius: 24px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 15px; color: #94a3b8; cursor: pointer; transition: 0.3s;
+    }
+    .add-placeholder-card:hover { border-color: #6366f1; color: #6366f1; }
+
+    .glass-modal { background: rgba(255,255,255,0.9); backdrop-filter: blur(15px); border-radius: 28px; }
+    .form-control-custom { background: rgba(0,0,0,0.05); border: 1px solid transparent; border-radius: 12px; padding: 12px; width: 100%; }
+    .color-picker-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+    .color-circle { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; }
+    .color-circle.active { border-color: #6366f1; transform: scale(1.2); }
+
+    .btn-create-submit { background: #6366f1; color: white; border: none; padding: 12px 25px; border-radius: 12px; font-weight: 600; }
+    .btn-cancel-action { background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 12px; font-weight: 600; }
+
+    .animate-slide-up { animation: slideUp 0.4s ease-out; }
+    .animate-pop-in { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @@keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @@keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+
+@code {
+    private List<WalletSummaryDto> wallets = new();
+    private bool isModalVisible = false;
+    private bool isDeleteModalVisible = false;
+    private bool isLoading = true;
+    private int userId = 0;
+    private int walletIdToDelete;
+    private WalletCreateDto createModel = new() { ColorHex = "#6366f1", Currency = Currency.USD };
+    private string[] presetColors = { "#6366f1", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#1e293b" };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            var claim = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (claim != null && int.TryParse(claim.Value, out var id))
+            {
+                userId = id;
+                await LoadWallets();
+            }
+        }
+        else Nav.NavigateTo("/account/login");
+
+        isLoading = false;
+    }
+
+    private async Task LoadWallets()
+    {
+        if (userId == 0) return;
+        var response = await WalletService.GetWalletsAsync(userId);
+        if (response.StatusCode == 200) wallets = response.Data ?? new();
+        StateHasChanged();
+    }
+
+    private async Task HandleCreate()
+    {
+        var response = await WalletService.AddWalletAsync(createModel, userId);
+        if (response.StatusCode == 201)
+        {
+            await LoadWallets();
+            CloseModal();
+        }
+    }
+
+    private void ConfirmDelete(int id)
+    {
+        walletIdToDelete = id;
+        isDeleteModalVisible = true;
+    }
+
+    private async Task ExecuteDelete()
+    {
+        isDeleteModalVisible = false;
+        var response = await WalletService.DeleteWalletAsync(walletIdToDelete);
+        if (response.StatusCode == 200) await LoadWallets();
+    }
+
+    private void ShowCreateModal() => isModalVisible = true;
+    private void CloseModal() 
+    {
+        isModalVisible = false;
+        createModel = new() { ColorHex = "#6366f1", Currency = Currency.USD };
+    }
+}

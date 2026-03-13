@@ -1,0 +1,440 @@
+/* _content/FinanceHelper/Components/Layout/MainLayout.razor.rz.scp.css */
+.page[b-5bpgll6nzx] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+main[b-5bpgll6nzx] {
+    flex: 1;
+}
+
+.sidebar[b-5bpgll6nzx] {
+    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
+}
+
+.top-row[b-5bpgll6nzx] {
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #d6d5d5;
+    justify-content: flex-end;
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+}
+
+    .top-row[b-5bpgll6nzx]  a, .top-row[b-5bpgll6nzx]  .btn-link {
+        white-space: nowrap;
+        margin-left: 1.5rem;
+        text-decoration: none;
+    }
+
+    .top-row[b-5bpgll6nzx]  a:hover, .top-row[b-5bpgll6nzx]  .btn-link:hover {
+        text-decoration: underline;
+    }
+
+    .top-row[b-5bpgll6nzx]  a:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+@media (max-width: 640.98px) {
+    .top-row[b-5bpgll6nzx] {
+        justify-content: space-between;
+    }
+
+    .top-row[b-5bpgll6nzx]  a, .top-row[b-5bpgll6nzx]  .btn-link {
+        margin-left: 0;
+    }
+}
+
+@media (min-width: 641px) {
+    .page[b-5bpgll6nzx] {
+        flex-direction: row;
+    }
+
+    .sidebar[b-5bpgll6nzx] {
+        width: 250px;
+        height: 100vh;
+        position: sticky;
+        top: 0;
+    }
+
+    .top-row[b-5bpgll6nzx] {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+    .top-row.auth[b-5bpgll6nzx]  a:first-child {
+        flex: 1;
+        text-align: right;
+        width: 0;
+    }
+
+    .top-row[b-5bpgll6nzx], article[b-5bpgll6nzx] {
+        padding-left: 2rem !important;
+        padding-right: 1.5rem !important;
+    }
+}
+
+#blazor-error-ui[b-5bpgll6nzx] {
+    color-scheme: light only;
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss[b-5bpgll6nzx] {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+/* _content/FinanceHelper/Components/Layout/NavMenu.razor.rz.scp.css */
+.navbar-toggler[b-vuxoylf8ku] {
+    appearance: none;
+    cursor: pointer;
+    width: 3.5rem;
+    height: 2.5rem;
+    color: white;
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.75rem rgba(255, 255, 255, 0.1);
+}
+
+.navbar-toggler:checked[b-vuxoylf8ku] {
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
+.top-row[b-vuxoylf8ku] {
+    min-height: 3.5rem;
+    background-color: rgba(0,0,0,0.4);
+}
+
+.navbar-brand[b-vuxoylf8ku] {
+    font-size: 1.1rem;
+}
+
+.bi[b-vuxoylf8ku] {
+    display: inline-block;
+    position: relative;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.75rem;
+    top: -1px;
+    background-size: cover;
+}
+
+.bi-house-door-fill-nav-menu[b-vuxoylf8ku] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' class='bi bi-house-door-fill' viewBox='0 0 16 16'%3E%3Cpath d='M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5Z'/%3E%3C/svg%3E");
+}
+
+.bi-plus-square-fill-nav-menu[b-vuxoylf8ku] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' class='bi bi-plus-square-fill' viewBox='0 0 16 16'%3E%3Cpath d='M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm6.5 4.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3a.5.5 0 0 1 1 0z'/%3E%3C/svg%3E");
+}
+
+.bi-list-nested-nav-menu[b-vuxoylf8ku] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' class='bi bi-list-nested' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M4.5 11.5A.5.5 0 0 1 5 11h10a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm-2-4A.5.5 0 0 1 3 7h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm-2-4A.5.5 0 0 1 1 3h10a.5.5 0 0 1 0 1H1a.5.5 0 0 1-.5-.5z'/%3E%3C/svg%3E");
+}
+
+.nav-item[b-vuxoylf8ku] {
+    font-size: 0.9rem;
+    padding-bottom: 0.5rem;
+}
+
+    .nav-item:first-of-type[b-vuxoylf8ku] {
+        padding-top: 1rem;
+    }
+
+    .nav-item:last-of-type[b-vuxoylf8ku] {
+        padding-bottom: 1rem;
+    }
+
+    .nav-item[b-vuxoylf8ku]  .nav-link {
+        color: #d7d7d7;
+        background: none;
+        border: none;
+        border-radius: 4px;
+        height: 3rem;
+        display: flex;
+        align-items: center;
+        line-height: 3rem;
+        width: 100%;
+    }
+
+.nav-item[b-vuxoylf8ku]  a.active {
+    background-color: rgba(255,255,255,0.37);
+    color: white;
+}
+
+.nav-item[b-vuxoylf8ku]  .nav-link:hover {
+    background-color: rgba(255,255,255,0.1);
+    color: white;
+}
+
+.nav-scrollable[b-vuxoylf8ku] {
+    display: none;
+}
+
+.navbar-toggler:checked ~ .nav-scrollable[b-vuxoylf8ku] {
+    display: block;
+}
+
+@media (min-width: 641px) {
+    .navbar-toggler[b-vuxoylf8ku] {
+        display: none;
+    }
+
+    .nav-scrollable[b-vuxoylf8ku] {
+        /* Never collapse the sidebar for wide screens */
+        display: block;
+
+        /* Allow sidebar to scroll for tall menus */
+        height: calc(100vh - 3.5rem);
+        overflow-y: auto;
+    }
+}
+/* _content/FinanceHelper/Components/Pages/ChangePassword.razor.rz.scp.css */
+.password-card[b-ivy1p2vj6k] {
+    background: var(--surface-color, #ffffff); /* Цвет карточки */
+    color: var(--text-main, #333);            /* Цвет текста */
+    width: 100%;
+    max-width: 450px;
+    padding: 2.5rem;
+    border-radius: 20px;
+    border: 1px solid var(--border-color, #eee);
+    transition: all 0.3s ease; /* Плавный переход при смене темы */
+}
+
+/* Настройки для инпутов, чтобы они тоже менялись */
+.form-control-custom[b-ivy1p2vj6k] {
+    width: 100%;
+    padding: 12px 12px 12px 45px;
+    background: var(--input-bg-color, #f9f9f9);
+    border: 1.5px solid var(--input-border-color, #ddd);
+    border-radius: 12px;
+    color: var(--text-main, #333);
+    transition: all 0.2s ease;
+}
+
+/* Если твоя темная тема активируется классом .dark на body */
+body.dark .password-card[b-ivy1p2vj6k] {
+    background: #1e1e1e; /* Или var(--dark-surface) */
+    border-color: #333;
+    color: #fff;
+}
+
+body.dark .form-control-custom[b-ivy1p2vj6k] {
+    background: #2d2d2d;
+    border-color: #444;
+    color: #fff;
+}
+
+/* Фокус на инпуте — используй основной цвет своего сайта */
+.form-control-custom:focus[b-ivy1p2vj6k] {
+    border-color: var(--primary-color, #6366f1);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    outline: none;
+}
+/* _content/FinanceHelper/Components/Pages/Report.razor.rz.scp.css */
+:root[b-ersu6rsmdp] {
+    --bg-light: #f8faff;
+    --card-light: rgba(255, 255, 255, 0.8);
+    --text-light: #1a1d23;
+    --accent: #6366f1;
+
+    --bg-dark: #0f172a;
+    --card-dark: rgba(30, 41, 59, 0.7);
+    --text-dark: #f1f5f9;
+}
+
+.report-container[b-ersu6rsmdp] {
+    min-height: 100vh;
+    padding: 2rem;
+    transition: background 0.5s ease;
+}
+
+.light-theme[b-ersu6rsmdp] { background: var(--bg-light); color: var(--text-light); }
+.dark-theme[b-ersu6rsmdp] { background: var(--bg-dark); color: var(--text-dark); }
+
+/* Glassmorphism */
+.stat-card[b-ersu6rsmdp], .ai-glass-card[b-ersu6rsmdp], .table-card[b-ersu6rsmdp] {
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.dark-theme .stat-card[b-ersu6rsmdp] { background: var(--card-dark); }
+.light-theme .stat-card[b-ersu6rsmdp] { background: var(--card-light); }
+
+/* Анимации */
+@keyframes fadeInUp-b-ersu6rsmdp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-up[b-ersu6rsmdp] { animation: fadeInUp-b-ersu6rsmdp 0.6s ease forwards; }
+.delay-1[b-ersu6rsmdp] { animation-delay: 0.1s; }
+.delay-2[b-ersu6rsmdp] { animation-delay: 0.2s; }
+
+/* Дизайн карточек */
+.stats-grid[b-ersu6rsmdp] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.stat-card.income[b-ersu6rsmdp] { border-left: 5px solid #10b981; }
+.stat-card.expense[b-ersu6rsmdp] { border-left: 5px solid #ef4444; }
+.stat-card.profit[b-ersu6rsmdp] { border-left: 5px solid #6366f1; }
+
+/* AI Card */
+.ai-glass-card[b-ersu6rsmdp] {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1));
+    margin: 2rem 0;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+/* Mobile Adaptation */
+@media (max-width: 768px) {
+    .report-container[b-ersu6rsmdp] { padding: 1rem; }
+    .ai-controls[b-ersu6rsmdp] { flex-direction: column; gap: 1rem; }
+    .display-5[b-ersu6rsmdp] { font-size: 1.8rem; }
+    .stats-grid[b-ersu6rsmdp] { grid-template-columns: 1fr; }
+}
+
+.gradient-text[b-ersu6rsmdp] {
+    background: linear-gradient(90deg, #6366f1, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+/* _content/FinanceHelper/Components/Pages/Transaction.razor.rz.scp.css */
+/* ПЕРЕМЕННЫЕ ТЕМЫ */
+.light-theme[b-sgxla03dw2] {
+    --bg-page: #f8f9fa;
+    --bg-card: rgba(255, 255, 255, 0.8);
+    --text-main: #212529;
+    --border-color: rgba(0, 0, 0, 0.08);
+    --input-bg: #ffffff;
+    --amount-color: #dc3545;
+}
+
+.dark-theme[b-sgxla03dw2] {
+    --bg-page: #121212;
+    --bg-card: rgba(30, 30, 30, 0.8);
+    --text-main: #f8f9fa;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --input-bg: #1e1e1e;
+    --amount-color: #ff6b6b;
+}
+
+.transactions-page[b-sgxla03dw2] {
+    min-height: 100vh;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    transition: all 0.4s ease;
+}
+
+/* ЗАГОЛОВОК И ГРАДИЕНТ */
+.gradient-text[b-sgxla03dw2] {
+    background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* КНОПКА ДОБАВЛЕНИЯ */
+.btn-add-transaction[b-sgxla03dw2] {
+    background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+    color: white; border: none; padding: 12px 24px;
+    border-radius: 16px; font-weight: 600;
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.btn-add-transaction:hover[b-sgxla03dw2] { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 20px rgba(13, 110, 253, 0.4); }
+
+/* ГЛАСС-МОРФИЗМ */
+.glass-card[b-sgxla03dw2] {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: 24px; padding: 25px;
+}
+
+/* ФОРМЫ */
+.filter-label[b-sgxla03dw2] { font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; opacity: 0.7; }
+.form-select-custom[b-sgxla03dw2] {
+    width: 100%; padding: 12px; border-radius: 12px;
+    background: var(--input-bg); color: var(--text-main);
+    border: 1px solid var(--border-color); transition: 0.3s;
+}
+.form-select-custom:focus[b-sgxla03dw2] { outline: none; border-color: #0d6efd; box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1); }
+
+/* КНОПКИ ДЕЙСТВИЙ */
+.btn-action[b-sgxla03dw2] { border-radius: 12px; padding: 12px; border: none; font-weight: bold; transition: 0.2s; }
+.btn-search[b-sgxla03dw2] { background: #0d6efd; color: white; }
+.btn-reset[b-sgxla03dw2] { background: rgba(108, 117, 125, 0.1); color: var(--text-main); width: 50px; }
+.btn-action:hover[b-sgxla03dw2] { filter: brightness(1.1); transform: translateY(-2px); }
+
+/* КАРТОЧКИ ТРАНЗАКЦИЙ */
+.transactions-grid[b-sgxla03dw2] { display: flex; flex-direction: column; gap: 12px; }
+.t-item-card[b-sgxla03dw2] {
+    display: flex; align-items: center; padding: 16px 20px;
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    border-radius: 20px; cursor: pointer; transition: 0.3s;
+}
+.t-item-card:hover[b-sgxla03dw2] { transform: translateX(8px); background: var(--border-color); }
+
+.t-icon-box[b-sgxla03dw2] {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+}
+.is-income[b-sgxla03dw2] { background: rgba(25, 135, 84, 0.1); color: #198754; }
+.is-expense[b-sgxla03dw2] { background: rgba(108, 117, 125, 0.1); color: #6c757d; }
+
+.text-amount[b-sgxla03dw2] { color: var(--amount-color); }
+.currency-tag[b-sgxla03dw2] { font-size: 0.75rem; font-weight: bold; opacity: 0.6; }
+
+.btn-delete-small[b-sgxla03dw2] {
+    background: transparent; border: none; color: #dc3545;
+    margin-left: 15px; opacity: 0; transition: 0.3s;
+}
+.t-item-card:hover .btn-delete-small[b-sgxla03dw2] { opacity: 1; }
+
+/* АНИМАЦИИ */
+.animate-slide-down[b-sgxla03dw2] { animation: slideDown-b-sgxla03dw2 0.6s ease-out both; }
+.animate-fade-in[b-sgxla03dw2] { animation: fadeIn-b-sgxla03dw2 0.8s ease-out both; }
+.animate-card-entry[b-sgxla03dw2] { animation: cardIn-b-sgxla03dw2 0.5s ease-out both; }
+
+@keyframes slideDown-b-sgxla03dw2 { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fadeIn-b-sgxla03dw2 { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cardIn-b-sgxla03dw2 {
+     from { opacity: 0; transform: scale(0.95) translateX(-20px); }
+     to { opacity: 1; transform: scale(1) translateX(0); }
+ }
+
+/* МОДАЛКА */
+.modal-backdrop-custom[b-sgxla03dw2] {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px); z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+}
+.modal-glass-card[b-sgxla03dw2] {
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    padding: 40px; border-radius: 32px; max-width: 400px; text-align: center;
+}
+
+.loader-ripple[b-sgxla03dw2] { display: inline-block; position: relative; width: 80px; height: 80px; }
+.loader-ripple div[b-sgxla03dw2] { position: absolute; border: 4px solid #0d6efd; opacity: 1; border-radius: 50%; animation: loader-ripple-b-sgxla03dw2 1s cubic-bezier(0, 0.2, 0.8, 1) infinite; }
+.loader-ripple div:nth-child(2)[b-sgxla03dw2] { animation-delay: -0.5s; }
+@keyframes loader-ripple-b-sgxla03dw2 { 0% { top: 36px; left: 36px; width: 0; height: 0; opacity: 0; } 4.9% { top: 36px; left: 36px; width: 0; height: 0; opacity: 0; } 5% { top: 36px; left: 36px; width: 0; height: 0; opacity: 1; } 100% { top: 0px; left: 0px; width: 72px; height: 72px; opacity: 0; } }

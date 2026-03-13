@@ -1,0 +1,68 @@
+﻿@using Microsoft.AspNetCore.Components.Routing
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<div class="d-flex flex-column flex-lg-row gap-2">
+    <NavLink href="/" class="nav-link-custom" Match="NavLinkMatch.All">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-text">Главная</span>
+    </NavLink>
+
+    <NavLink href="wallets" class="nav-link-custom">
+        <span class="nav-icon">💰</span>
+        <span class="nav-text">Кошельки</span>
+    </NavLink>
+
+    <NavLink href="transactions" class="nav-link-custom">
+        <span class="nav-icon">📝</span>
+        <span class="nav-text">Транзакции</span>
+    </NavLink>
+
+    <NavLink href="ai-insights" class="nav-link-custom">
+        <span class="nav-icon">🤖</span>
+        <span class="nav-text">ИИ Анализ</span>
+    </NavLink>
+
+    <NavLink href="reports" class="nav-link-custom">
+        <span class="nav-icon">📈</span>
+        <span class="nav-text">Отчеты</span>
+    </NavLink>
+
+    <div class="vr d-none d-lg-block mx-2 text-secondary"></div> <NavLink href="settings" class="nav-link-custom">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-text">Настройки</span>
+    </NavLink>
+</div>
+
+<style>
+    .nav-link-custom {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        text-decoration: none;
+        color: var(--bs-body-color);
+        border-radius: 6px;
+        transition: 0.2s;
+        font-size: 0.95rem;
+    }
+
+    .nav-link-custom:hover {
+        background-color: rgba(var(--bs-primary-rgb), 0.1);
+        color: var(--bs-primary);
+    }
+
+    .nav-link-custom.active {
+        background-color: var(--bs-primary);
+        color: white !important;
+    }
+
+    .nav-icon {
+        font-size: 1.1rem;
+    }
+
+    @@media (max-width: 991.98px) {
+        .nav-link-custom {
+            width: 100%;
+            padding: 12px;
+        }
+    }
+</style>

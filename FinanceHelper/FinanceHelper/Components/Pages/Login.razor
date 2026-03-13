@@ -1,0 +1,28 @@
+﻿@page "/login"
+@using Domain.Dtos
+@inject NavigationManager Nav
+<PageTitle>Логин</PageTitle>
+<div class="auth-container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="auth-card p-4 p-md-5 shadow-lg rounded-5 border">
+        <h2 class="fw-bold mb-4 text-center">С возвращением!</h2>
+        <form method="post" action="account/login">
+            <AntiforgeryToken />
+
+            <div class="mb-3">
+                <label class="form-label small text-muted">Имя пользователя</label>
+                <input type="text" name="Username" class="form-control rounded-pill px-4 py-2" required />
+            </div>
+            <div class="mb-4">
+                <label class="form-label small text-muted">Пароль</label>
+                <input type="password" name="Password" class="form-control rounded-pill px-4 py-2" required />
+            </div>
+            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow">Войти</button>
+        </form>
+        @if (Nav.Uri.Contains("error")) {
+            <p class="text-danger text-center small mt-3">Неверный логин или пароль</p>
+        }
+        <p class="text-center small text-muted mt-3">
+            Нет аккаунта? <a href="/register" class="text-info text-decoration-none">Создать сейчас</a>
+        </p>
+    </div>
+</div>

@@ -1,0 +1,32 @@
+@* @page "/news/{id:int}" *@
+@* @using MudBlazor *@
+@* @using SchoolProject.Models.DTOs *@
+@* @using SchoolProject.Services.Interfaces *@
+@* @using Microsoft.Extensions.Localization *@
+@* @inject INewsService NewsService *@
+@* @inject IStringLocalizer Localizer *@
+@* *@
+@* <PageTitle>@Localizer["NewsDetail"]</PageTitle> *@
+@* *@
+@* @if (news == null) *@
+@* { *@
+@*     <MudProgressCircular Indeterminate="true" /> *@
+@* } *@
+@* else *@
+@* { *@
+@*     <h1>@news.Title</h1> *@
+@*     <p><em>@news.PublishedAt.ToString("D")</em></p> *@
+@*     <div>@((MarkupString)news.Content)</div> *@
+@* } *@
+@* *@
+@* @code { *@
+@*     [Parameter] public int id { get; set; } *@
+@*     private NewsDto news; *@
+@* *@
+@*     protected override async Task OnParametersSetAsync() *@
+@*     { *@
+@*         var resp = await NewsService.GetNewsById(id); *@
+@*         if (resp.IsSuccess) *@
+@*             news = resp.Data; *@
+@*     } *@
+@* } *@

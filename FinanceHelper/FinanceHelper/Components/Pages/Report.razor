@@ -1,0 +1,292 @@
+﻿@page "/report"
+@using FinanceHelper.Models.Dtos
+@using FinanceHelper.Models.Enums
+@using Infrastructure.Services
+@using Microsoft.AspNetCore.Components.Authorization
+
+@using FinanceHelper.Services.Interfaces
+@inject IStatisticsService StatsService
+@inject IAiService AiService
+@inject ThemeService ThemeService
+@inject AuthenticationStateProvider AuthProvider
+
+<PageTitle>Финансовый Анализ | FinanceHelper</PageTitle>
+
+<div class="report-container @(ThemeService.IsDarkMode ? "dark-theme" : "light-theme")">
+    <div class="content-wrapper">
+        
+        <header class="report-header fade-in">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="display-5 fw-bold gradient-text">Ваш Отчёт</h1>
+                    <p class="text-secondary">Аналитика за @DateTime.Now.ToString("MMMM yyyy")</p>
+                </div>
+                <div class="date-badge">
+                    <i class="bi bi-calendar3"></i> @DateTime.Now.ToShortDateString()
+                </div>
+            </div>
+        </header>
+
+        @if (stats == null)
+        {
+            <div class="loader-container">
+                <div class="spinner"></div>
+                <p>Собираем данные из блокчейна вашей жизни...</p>
+            </div>
+        }
+        else
+        {
+            <div class="stats-grid">
+                <div class="stat-card income slide-up">
+                    <div class="card-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div class="card-info">
+                        <span>Доходы</span>
+                        <h3>@stats.TotalIncome.ToString("C0")</h3>
+                        <div class="trend @(stats.IncomeDiffPercent >= 0 ? "up" : "down")">
+                            <i class="bi @(stats.IncomeDiffPercent >= 0 ? "bi-caret-up-fill" : "bi-caret-down-fill")"></i>
+                            @Math.Abs(stats.IncomeDiffPercent).ToString("F1")%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card expense slide-up delay-1">
+                    <div class="card-icon"><i class="bi bi-graph-down-arrow"></i></div>
+                    <div class="card-info">
+                        <span>Расходы</span>
+                        <h3>@stats.TotalExpense.ToString("C0")</h3>
+                        <div class="trend @(stats.ExpenseDiffPercent <= 0 ? "up" : "down")">
+                            <i class="bi @(stats.ExpenseDiffPercent <= 0 ? "bi-caret-down-fill" : "bi-caret-up-fill")"></i>
+                            @Math.Abs(stats.ExpenseDiffPercent).ToString("F1")%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card profit slide-up delay-2">
+                    <div class="card-icon"><i class="bi bi-wallet2"></i></div>
+                    <div class="card-info">
+                        <span>Чистая прибыль</span>
+                        <h3>@stats.NetProfit.ToString("C0")</h3>
+                        <div class="progress-bar-mini">
+                            <div class="fill" style="width: @(GetProfitMargin())%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="ai-section fade-in delay-3">
+                <div class="ai-glass-card">
+                    <div class="ai-header">
+                        <div class="ai-title">
+                            <div class="robot-icon">🤖</div>
+                            <h4>AI Финансовый Ассистент</h4>
+                        </div>
+                        <div class="ai-controls">
+                            <select style="border-color: #0dcaf0; border-radius: 6px; background-color: #006bb7; color:white;" @bind="aiRequestType" class="custom-select">
+                                <option value="economy">💡 Режим Экономии</option>
+                                <option value="profit">📈 Рост Прибыли</option>
+                                <option value="invest">💎 Инвестиции</option>
+                            </select>
+                            <button style="border: none; border-radius: 8px; background-color: #0d6efd; color:white; " class="btn-ai-generate @(isAiLoading ? "loading" : "")" @onclick="GenerateAiAdvice">
+                                @(isAiLoading ? "" : "Обновить совет")
+                            </button>
+                        </div>
+                    </div>
+                    <div class="ai-content">
+                        @if (isAiLoading)
+                        {
+                            <div class="typing-loader"><span></span><span></span><span></span></div>
+                        }
+                        else
+                        {
+                            <p class="ai-text">@aiAdvice</p>
+                        }
+                    </div>
+                </div>
+            </section>
+
+            <div class="details-grid fade-in delay-4">
+                <div class="table-card">
+                    <h5>Топ расходов <span class="badge-count">5</span></h5>
+                    <div class="transaction-list">
+                        @foreach (var item in stats.TopExpenses)
+                        {
+                        @if (item is null)
+                        {
+                            <div class="transaction-item">
+                                <div class="t-info">
+                                    <h2>Расходов пока не было...</h2>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="transaction-item">
+                                <div class="t-info">
+                                    <span class="t-name">@item.Comment</span>
+                                    <span class="t-cat">@item.CategoryName</span>
+                                </div>
+                                <span class="t-amount negative">-@item.Amount.ToString("N0")</span>
+                            </div>
+                        }
+                            
+                        }
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <h5>Топ доходов <span class="badge-count">5</span></h5>
+                    <div class="transaction-list">
+                        @foreach (var item in stats.TopIncomes)
+                        {
+                            @if(item is null)
+                            {
+                                <div class="transaction-item">
+                                    <div class="t-info">
+                                        <h2>Доходов пока не было...</h2>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                            <div class="transaction-item">
+                                <div class="t-info">
+                                    <span class="t-name">@item.Comment</span>
+                                    <span class="t-cat">@item.CategoryName</span>
+                                </div>
+                                <span class="t-amount positive">+@item.Amount.ToString("N0")</span>
+                            </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<style>
+    :root {
+        --bg-light: #f8faff;
+        --card-light: rgba(255, 255, 255, 0.8);
+        --text-light: #1a1d23;
+        --accent: #6366f1;
+
+        --bg-dark: #0f172a;
+        --card-dark: rgba(30, 41, 59, 0.7);
+        --text-dark: #f1f5f9;
+    }
+
+    .report-container {
+        min-height: 100vh;
+        padding: 2rem;
+        transition: background 0.5s ease;
+    }
+
+    .light-theme { background: var(--bg-light); color: var(--text-light); }
+    .dark-theme { background: var(--bg-dark); color: var(--text-dark); }
+
+    /* Glassmorphism */
+    .stat-card, .ai-glass-card, .table-card {
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .dark-theme .stat-card { background: var(--card-dark); }
+    .light-theme .stat-card { background: var(--card-light); }
+
+    /* Анимации */
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-up { animation: fadeInUp 0.6s ease forwards; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+
+    /* Дизайн карточек */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .stat-card.income { border-left: 5px solid #10b981; }
+    .stat-card.expense { border-left: 5px solid #ef4444; }
+    .stat-card.profit { border-left: 5px solid #6366f1; }
+
+    /* AI Card */
+    .ai-glass-card {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1));
+        margin: 2rem 0;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    /* Mobile Adaptation */
+    @@media (max-width: 768px) {
+    .report-container { padding: 1rem; }
+    .ai-controls { flex-direction: column; gap: 1rem; }
+    .display-5 { font-size: 1.8rem; }
+    .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    .gradient-text {
+        background: linear-gradient(90deg, #6366f1, #a855f7);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+</style>
+@code {
+    private FinancialStatsDto? stats;
+    private string aiAdvice = "Ваш финансовый ИИ готов к анализу...";
+    private string aiRequestType = "economy";
+    private bool isAiLoading = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ThemeService.OnThemeChanged += StateHasChanged;
+        
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        int userId = int.Parse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
+
+        var result = await StatsService.GetGeneralStatsAsync(userId, DateTime.Now.Month, DateTime.Now.Year);
+        stats = result.Data;
+    }
+
+    private async Task GenerateAiAdvice()
+    {
+        // 1. Получаем актуальный AuthState
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+    
+        // 2. Достаем UserId из клеймов (Claims)
+        string userIdStr = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value 
+                           ?? user.FindFirst("sub")?.Value; // иногда ID лежит в "sub"
+
+        if (int.TryParse(userIdStr, out int userId))
+        {
+            isAiLoading = true;
+            StateHasChanged();
+
+            // 3. Вызываем сервис, передавая ID и выбранный пользователем aiRequestType ("economy", "profit" и т.д.)
+            var response = await AiService.GetFinancialAdviceAsync(userId, aiRequestType); 
+        
+            aiAdvice = response.Data;
+            isAiLoading = false;
+            StateHasChanged();
+        }
+        else
+        {
+            aiAdvice = "Ошибка: не удалось определить пользователя.";
+        }
+    }
+
+    private double GetProfitMargin() => 
+        stats?.TotalIncome > 0 ? (double)(stats.NetProfit / stats.TotalIncome * 100) : 0;
+
+    public void Dispose() => ThemeService.OnThemeChanged -= StateHasChanged;
+}

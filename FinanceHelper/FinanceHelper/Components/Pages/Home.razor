@@ -1,0 +1,148 @@
+﻿@page "/"
+@using FinanceHelper.Models.Dtos
+@using Infrastructure.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Mvc
+@using WebAPIWithJWTAndIdentity.Response
+@inject IWalletService WalletService
+@inject IAiService AiService
+@inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager Nav
+<PageTitle>Главная</PageTitle>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+    <div class="landing-bg position-relative overflow-hidden min-vh-100 d-flex align-items-center">
+        <div class="container text-center position-relative" style="z-index: 2;">
+            <div class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-3 animate-fade">
+                🚀 New Generation of Finance
+            </div>
+            <h1 class="display-2 fw-bold mb-4 animate-up">Управляй будущим своих <span class="text-primary">денег</span></h1>
+            <p class="lead text-muted mb-5 mx-auto animate-up-delayed" style="max-width: 650px;">
+                Зарегистрируйтесь для продвинутых функций! FinanceHelper использует локальный ИИ Qwen 2.5 для глубокого анализа ваших трат без передачи данных в облако.
+            </p>
+            <div class="d-flex gap-3 justify-content-center animate-up-more">
+                <button class="btn btn-primary btn-lg px-5 rounded-pill shadow-lg" @onclick='() => Nav.NavigateTo("/register")'>Начать бесплатно</button>
+                <button class="btn btn-outline-secondary btn-lg px-5 rounded-pill" @onclick='() => Nav.NavigateTo("/about")'>Узнать больше</button>
+            </div>
+
+            <div class="row g-4 mt-5 pt-5 animate-fade">
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="fs-1 mb-2">🔒</div>
+                        <h5 class="fw-bold">Приватность</h5>
+                        <p class="small text-muted">Ваши данные хранятся только у вас на устройстве.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="fs-1 mb-2">🧠</div>
+                        <h5 class="fw-bold">ИИ Аналитик</h5>
+                        <p class="small text-muted">Локальная нейросеть дает советы по финансам 24/7.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="fs-1 mb-2">📊</div>
+                        <h5 class="fw-bold">Отчеты</h5>
+                        <p class="small text-muted">Умные графики и отчеты за 15 дней в один клик.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="blob-bg"></div>
+    </div>
+
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <h2 class="fw-bold m-0">Панель управления</h2>
+                <button class="btn btn-info rounded-pill fw-bold text-dark px-4 shadow-sm" @onclick='() => Nav.NavigateTo("/aichat")'>
+                    ✨ AI Чат
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="card border-0 rounded-5 bg-gradient-blue p-4 text-white shadow-sm h-100 btn-hover-scale" @onclick="Statistic">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="fs-1">📈</div>
+                        <span class="badge bg-white bg-opacity-75">New</span>
+                    </div>
+                    <h4 class="fw-bold">Отчет за 15 дней</h4>
+                    <p class="small opacity-75">Посмотри, как изменились твои финансы за полмесяца.</p>
+                    <div class="mt-auto"><i class="bi bi-arrow-right"></i> Перейти к аналитике</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-0 rounded-5 bg-dark p-4 text-white shadow-sm h-100 btn-hover-scale" @onclick='() => Nav.NavigateTo("/transactions")'>
+                    <div class="fs-1 mb-3">💸</div>
+                    <h5 class="fw-bold">История трат</h5>
+                    <p class="extra-small opacity-50">Все доходы и расходы в одном списке.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-0 rounded-5 bg-primary p-4 text-white shadow-sm h-100 btn-hover-scale" @onclick='() => Nav.NavigateTo("/wallets")'>
+                    <div class="fs-1 mb-3">💳</div>
+                    <h5 class="fw-bold">Мои счета</h5>
+                    <p class="extra-small opacity-50">Управляй балансом своих карт и налички.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 rounded-5 shadow-sm p-4 bg-light bg-opacity-10 border border-info border-opacity-25">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <span class="fs-4">💡</span>
+                <h5 class="m-0 fw-bold">Совет дня от Qwen 2.5</h5>
+            </div>
+            <div></div>
+                <p class="mb-0 italic text-muted">"@aiBriefAdvice"</p>
+        </div>
+    </div>
+@code {
+    private bool isUserLoggedIn = false; 
+    private bool isAiLoading = false;
+    private string aiBriefAdvice = "Подождите, Friday генерирует совет...";
+    int currentUserId = 1;
+    Response<string> result;
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var claim = authState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        if (claim != null && int.TryParse(claim.Value, out currentUserId))
+        {
+            result = await AiService.GetFinancialAdviceAsync(currentUserId, "Дай совет дня, коротки хороший и короткий и отличный, чтоб сразу понять что предпринять)");
+        }
+
+        if (result is null)
+        {
+            aiBriefAdvice = "Подождите, Friday генерирует совет...";
+        }
+        else
+        {
+            aiBriefAdvice = result.Data;
+        }
+    }
+
+    public void Statistic()
+    {
+        Nav.NavigateTo("/report");
+    }
+}
+
+<style>
+    .btn-hover-scale { cursor: pointer; transition: 0.3s; }
+    .btn-hover-scale:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    .bg-gradient-blue { background: linear-gradient(135deg, #0d6efd, #0dcaf0); }
+    .animate-up { animation: fadeInUp 0.8s ease-out; }
+    .animate-up-delayed { animation: fadeInUp 1s ease-out both; }
+    .animate-up-more { animation: fadeInUp 1.2s ease-out both; }
+    .blob-bg { 
+        position: absolute; top: -10%; right: -10%; width: 500px; height: 500px; 
+        background: rgba(13, 110, 253, 0.05); filter: blur(100px); border-radius: 50%; z-index: 1;
+    }
+    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+</style>

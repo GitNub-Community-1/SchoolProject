@@ -1,0 +1,51 @@
+﻿@* @inherits LayoutComponentBase *@
+@* @using Microsoft.Extensions.Localization *@
+@* @inject IStringLocalizer Localizer *@
+@* @using MudBlazor *@
+@* *@
+@* <MudThemeProvider @bind-IsDarkMode="_isDarkMode"> *@
+@*     <MudLayout> *@
+@*         <MudAppBar Elevation="4"> *@
+@*             <MudText Typo="Typo.h6">@Localizer["HomeTitle"]</MudText> *@
+@*             <MudSpacer /> *@
+@*             <MudIconButton Icon="Icons.Material.Filled.Language" OnClick="ToggleLangMenu" /> *@
+@*             <MudMenu AnchorOrigin="Origin.TopCenter" @ref="_langMenu"> *@
+@*                 <MudMenuItem OnClick="() => ChangeCulture("en-US")">English</MudMenuItem> *@
+@*                 <MudMenuItem OnClick="() => ChangeCulture("ru-RU")">Русский</MudMenuItem> *@
+@*                 <MudMenuItem OnClick="() => ChangeCulture("tg-TJ")">Тоҷикӣ</MudMenuItem> *@
+@*             </MudMenu> *@
+@*             <MudIconButton Icon="@( _isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode )" OnClick="ToggleDarkMode" /> *@
+@*         </MudAppBar> *@
+@* *@
+@*         <MudDrawer Variant="DrawerVariant.Temporary" Open="true" Elevation="1"> *@
+@*             <NavMenu /> *@
+@*         </MudDrawer> *@
+@* *@
+@*         <MudMainContent> *@
+@*             @Body *@
+@*         </MudMainContent> *@
+@*     </MudLayout> *@
+@* </MudThemeProvider> *@
+@* *@
+@* @code { *@
+@*     private bool _isDarkMode; *@
+@*     private MudMenu _langMenu; *@
+@* *@
+@*     private void ToggleDarkMode() *@
+@*     { *@
+@*         _isDarkMode = !_isDarkMode; *@
+@*     } *@
+@* *@
+@*     private void ToggleLangMenu() *@
+@*     { *@
+@*         _langMenu.OpenMenu(); *@
+@*     } *@
+@* *@
+@*     private void ChangeCulture(string culture) *@
+@*     { *@
+@*         var uri = new Uri(NavigationManager.Uri); *@
+@*         var qs = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query); *@
+@*         var newUri = Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(uri.GetLeftPart(UriPartial.Path), "culture", culture); *@
+@*         NavigationManager.NavigateTo(newUri, forceLoad: true); *@
+@*     } *@
+@* } *@

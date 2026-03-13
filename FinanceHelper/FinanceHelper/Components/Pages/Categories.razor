@@ -1,0 +1,244 @@
+﻿@page "/categories"
+@using FinanceHelper.Models.Dtos
+@using FinanceHelper.Models.Enums
+@using Infrastructure.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@inject ICategoryService CategoryService
+@inject NavigationManager Nav
+@inject AuthenticationStateProvider AuthProvider
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<PageTitle>Категории | FinanceFlow</PageTitle>
+
+<div class="page-wrapper @(isAnyModalOpen ? "content-blur" : "")">
+    <header class="cat-header">
+        <div class="container-main">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="glow-text">Категории</h1>
+                    <p class="text-muted">Управляйте вашими статьями расходов и доходов</p>
+                </div>
+                <button class="btn-add-cat" @onclick="OpenCreateModal">
+                    <i class="bi bi-plus-circle-fill"></i>
+                </button>
+            </div>
+            
+            <div class="type-filter-tabs">
+                <button class="tab-btn @(activeTab == CategoryType.Expense ? "active" : "")" @onclick="() => activeTab = CategoryType.Expense">
+                    Расходы
+                </button>
+                <button class="tab-btn @(activeTab == CategoryType.Income ? "active" : "")" @onclick="() => activeTab = CategoryType.Income">
+                    Доходы
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container-main py-4">
+        @if (isLoading)
+        {
+            <div class="loader-wrap"><div class="quantum-spinner"></div></div>
+        }
+        else
+        {
+            <div class="category-grid">
+                @foreach (var cat in allCategories.Where(c => c.Type == activeTab))
+                {
+                    <div class="category-card @(cat.IsSystem ? "system-card" : "user-card")" 
+                         style="--cat-color: @cat.ColorHex">
+                        <div class="card-glow"></div>
+                        <div class="cat-icon-box">
+                            <i class="bi @cat.Icon"></i>
+                        </div>
+                        <div class="cat-info">
+                            <span class="cat-name">@cat.Name</span>
+                            <span class="cat-status">@(cat.IsSystem ? "Системная" : "Личная")</span>
+                        </div>
+                        
+                        <div class="cat-actions">
+                            @if (!cat.IsSystem)
+                            {
+                                <button class="act-btn edit" @onclick="() => OpenEditModal(cat)"><i class="bi bi-pencil-square"></i></button>
+                                <button class="act-btn delete" @onclick="() => AskDelete(cat.Id)"><i class="bi bi-trash3"></i></button>
+                            }
+                            else
+                            {
+                                <i class="bi bi-shield-lock-fill system-lock" title="Системная категория"></i>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </main>
+</div>
+
+@* --- МОДАЛКА: СОЗДАНИЕ / РЕДАКТИРОВАНИЕ --- *@
+@if (showFormModal)
+{
+    <div class="modal-overlay" @onclick="CloseModals">
+        <div class="glass-modal" @onclick:stopPropagation>
+            <div class="modal-line"></div>
+            <h3>@(isEditMode ? "Изменить категорию" : "Новая категория")</h3>
+            
+            <div class="form-body">
+                <div class="input-group-custom">
+                    <label>Название</label>
+                    <input type="text" @bind="currentCreateCat.Name" class="glass-input" style="border-radius: 8px; border-color: #0d6efd;" placeholder="Напр: Продукты" />
+                </div>
+
+                <div class="input-group-custom">
+                    <label>Иконка</label>
+                    <div class="icon-selector-grid">
+                        @foreach (var icon in availableIcons)
+                        {
+                            <div class="icon-item @(currentCreateCat.Icon == icon ? "selected" : "")" @onclick="() => currentCreateCat.Icon = icon">
+                                <i class="bi @icon"></i>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="input-group-custom" style="display:flex;align-items: center; gap:12px;">
+                    <label>Цвет категории</label>
+                    <input type="color" @bind="currentCreateCat.ColorHex"  class="color-picker-custom" style="border-radius: 20px; padding-left: -5px;" />
+                </div>
+            </div>
+
+            <button class="btn-save-cat" @onclick="SaveCategory">Сохранить</button>
+        </div>
+    </div>
+}
+
+@* --- МОДАЛКА: УДАЛЕНИЕ --- *@
+@if (showDeleteConfirm)
+{
+    <div class="modal-overlay" @onclick="CloseModals">
+        <div class="confirm-modal">
+            <div class="warn-icon"><i class="bi bi-exclamation-triangle"></i></div>
+            <h3>Удалить?</h3>
+            <p>Вы действительно хотите удалить эту категорию?</p>
+            <div class="confirm-btns">
+                <button class="btn-c-cancel" @onclick="CloseModals">Отмена</button>
+                <button class="btn-c-delete" @onclick="ExecuteDelete">Удалить</button>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    /* Все твои стили без изменений */
+    :root { --accent: #6366f1; --bg: #f8fafc; }
+    .container-main { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+    .page-wrapper { background: var(--bg); min-height: 100vh; transition: 0.4s; }
+    .content-blur { filter: blur(10px); pointer-events: none; }
+    .cat-header { background: white; padding: 30px 0; border-bottom: 1px solid #e2e8f0; }
+    .glow-text { font-weight: 800; background: linear-gradient(45deg, #4f46e5, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .btn-add-cat { background: none; border: none; font-size: 2.5rem; color: var(--accent); transition: 0.3s; }
+    .btn-add-cat:hover { transform: rotate(90deg) scale(1.1); }
+    .type-filter-tabs { display: flex; gap: 10px; margin-top: 20px; background: #f1f5f9; padding: 5px; border-radius: 15px; width: fit-content; }
+    .tab-btn { border: none; padding: 8px 25px; border-radius: 12px; font-weight: 600; color: #64748b; background: transparent; }
+    .tab-btn.active { background: white; color: var(--accent); }
+    .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 20px; }
+    .category-card { background: white; border-radius: 24px; padding: 20px; display: flex; align-items: center; gap: 15px; border: 1px solid #f1f5f9; }
+    .cat-icon-box { width: 55px; height: 55px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: var(--cat-color); color: white; }
+    .cat-info .cat-name { display: block; font-weight: 700; }
+    .cat-info .cat-status { font-size: 0.75rem; color: #94a3b8; }
+    .cat-actions { margin-left: auto; display: flex; gap: 8px; }
+    .act-btn { border: none; width: 35px; height: 35px; border-radius: 10px; color: #64748b; }
+    .act-btn.delete:hover { background: #fee2e2; color: #ef4444; }
+    .act-btn.edit:hover { background: #e0e7ff; color: #4f46e5; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(8px); z-index: 100; display: flex; align-items: center; justify-content: center; }
+    .glass-modal, .confirm-modal { background: white; border-radius: 30px; padding: 30px; width: 100%; max-width: 450px; }
+    .icon-selector-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-height: 150px; overflow-y: auto; }
+    .icon-item { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border-radius: 12px; cursor: pointer; }
+    .icon-item.selected { background: var(--accent); color: white; }
+    .btn-save-cat { width: 100%; background: var(--accent); color: white; border: none; padding: 15px; border-radius: 15px; font-weight: 700; margin-top: 20px; }
+    .confirm-btns { display: flex; gap: 10px; margin-top: 20px; }
+    .btn-c-cancel { flex: 1; border: none; padding: 10px; border-radius: 10px; }
+    .btn-c-delete { flex: 1; background: #ef4444; color: white; border: none; padding: 10px; border-radius: 10px; }
+</style>
+
+@code {
+    private List<CategoryDto> allCategories = new();
+    private CategoryType activeTab = CategoryType.Expense;
+    private bool isLoading = true;
+    private int currentUserId;
+
+    private bool showFormModal = false;
+    private bool showDeleteConfirm = false;
+    private bool isEditMode = false;
+    private bool isAnyModalOpen => showFormModal || showDeleteConfirm;
+
+    // Используем CreatCategoryDto для формы ввода
+    private CreatCategoryDto currentCreateCat = new();
+    private int? editingCategoryId; // ID нужен только для Update
+    private int catToDeleteId;
+
+    private List<string> availableIcons = new() { "bi-cart", "bi-house", "bi-car-front", "bi-gift", "bi-cup-hot", "bi-controller", "bi-heart-pulse", "bi-briefcase", "bi-piggy-bank", "bi-wallet2", "bi-lightning", "bi-phone", "bi-film", "bi-airplane" };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var claim = authState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        if (claim != null && int.TryParse(claim.Value, out currentUserId))
+        {
+            await LoadCategories();
+        }
+        isLoading = false;
+    }
+
+    private async Task LoadCategories()
+    {
+        var res = await CategoryService.GetCategoryAsync(currentUserId);
+        if (res.StatusCode == 200) allCategories = res.Data ?? new();
+    }
+
+    private void OpenCreateModal()
+    {
+        currentCreateCat = new CreatCategoryDto { Type = activeTab, ColorHex = "#6366f1", Icon = "bi-tag", IsSystem = false };
+        editingCategoryId = null;
+        isEditMode = false;
+        showFormModal = true;
+    }
+
+    private void OpenEditModal(CategoryDto cat)
+    {
+        currentCreateCat = new CreatCategoryDto { Name = cat.Name, ColorHex = cat.ColorHex, Icon = cat.Icon, Type = cat.Type, IsSystem = false };
+        editingCategoryId = cat.Id;
+        isEditMode = true;
+        showFormModal = true;
+    }
+
+    private void AskDelete(int id) { catToDeleteId = id; showDeleteConfirm = true; }
+    private void CloseModals() { showFormModal = false; showDeleteConfirm = false; }
+
+    private async Task SaveCategory()
+    {
+        if (isEditMode && editingCategoryId.HasValue)
+        {
+            var updateDto = new CategoryDto { 
+                Id = editingCategoryId.Value, 
+                Name = currentCreateCat.Name, 
+                ColorHex = currentCreateCat.ColorHex, 
+                Icon = currentCreateCat.Icon, 
+                Type = currentCreateCat.Type 
+            };
+            await CategoryService.UpdateCategoryAsync(updateDto,currentUserId);
+        }
+        else
+        {
+            await CategoryService.AddCategoryAsync(currentCreateCat, currentUserId);
+        }
+        
+        showFormModal = false;
+        await LoadCategories();
+    }
+
+    private async Task ExecuteDelete()
+    {
+        await CategoryService.DeleteCategoryAsync(catToDeleteId,currentUserId);
+        showDeleteConfirm = false;
+        await LoadCategories();
+    }
+}

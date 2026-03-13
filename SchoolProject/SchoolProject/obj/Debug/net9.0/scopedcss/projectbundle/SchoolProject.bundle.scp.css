@@ -1,0 +1,345 @@
+/* _content/SchoolProject/Components/Layout/MainLayout.razor.rz.scp.css */
+.page[b-01mwnilof8] {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.main-content[b-01mwnilof8] {
+    padding-top: 100px;
+    min-height: 100vh;
+}
+
+.content-wrapper[b-01mwnilof8] {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.content[b-01mwnilof8] {
+    min-height: calc(100vh - 140px);
+}
+
+.glass-card[b-01mwnilof8] {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 32px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+#blazor-error-ui[b-01mwnilof8] {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000;
+    display: none;
+}
+
+.error-container[b-01mwnilof8] {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 100px;
+    padding: 12px 24px;
+    box-shadow: 0 10px 30px rgba(231, 76, 60, 0.3);
+    border: 1px solid rgba(231, 76, 60, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 0.9rem;
+}
+
+.reload[b-01mwnilof8] {
+    background: #e74c3c;
+    color: white;
+    text-decoration: none;
+    padding: 6px 16px;
+    border-radius: 50px;
+    transition: all 0.2s ease;
+}
+
+.reload:hover[b-01mwnilof8] {
+    background: #c0392b;
+    transform: translateY(-2px);
+}
+
+.dismiss[b-01mwnilof8] {
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.2s ease;
+}
+
+.dismiss:hover[b-01mwnilof8] {
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .main-content[b-01mwnilof8] {
+        padding-top: 80px;
+    }
+
+    .content-wrapper[b-01mwnilof8] {
+        padding: 10px;
+    }
+
+    .glass-card[b-01mwnilof8] {
+        padding: 20px;
+        border-radius: 24px;
+    }
+}
+/* _content/SchoolProject/Components/Layout/NavMenu.razor.rz.scp.css */
+/* Стеклянная обертка с отступом сверху */
+.glass-nav-wrapper[b-6mnqyb5qis] {
+    padding: 20px 20px 0 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.glass-nav-container[b-6mnqyb5qis] {
+    max-width: 1400px;
+    margin: 0 auto;
+    pointer-events: auto;
+}
+
+/* Основной стеклянный навбар */
+.glass-nav[b-6mnqyb5qis] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 100px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+/* Левая часть с логотипом */
+.nav-left[b-6mnqyb5qis] {
+    flex: 0 0 auto;
+}
+
+.nav-brand[b-6mnqyb5qis] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+.brand-icon[b-6mnqyb5qis] {
+    font-size: 1.8rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+.brand-text[b-6mnqyb5qis] {
+    background: linear-gradient(135deg, #2c3e50, #3498db);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.brand-highlight[b-6mnqyb5qis] {
+    background: linear-gradient(135deg, #3498db, #2ecc71);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Центральная часть с навигацией */
+.nav-center[b-6mnqyb5qis] {
+    display: flex;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+/* Стили для ссылок */
+.nav-link[b-6mnqyb5qis] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 50px;
+    color: #2c3e50;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    background: transparent;
+    white-space: nowrap;
+}
+
+.nav-link:hover[b-6mnqyb5qis] {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.nav-link.active[b-6mnqyb5qis] {
+    background: rgba(52, 152, 219, 0.2);
+    color: #3498db;
+    box-shadow: 0 4px 10px rgba(52, 152, 219, 0.2);
+}
+
+.nav-icon[b-6mnqyb5qis] {
+    font-size: 1.2rem;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+}
+
+/* Правая часть с кнопками */
+.nav-right[b-6mnqyb5qis] {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Кнопка темы */
+.theme-toggle[b-6mnqyb5qis] {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.theme-toggle:hover[b-6mnqyb5qis] {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(180deg);
+}
+
+/* Бургер меню */
+.burger-menu[b-6mnqyb5qis] {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 50%;
+    cursor: pointer;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.burger-icon[b-6mnqyb5qis] {
+    width: 20px;
+    height: 2px;
+    background: #2c3e50;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+/* Оверлей для мобильного меню */
+.menu-overlay[b-6mnqyb5qis] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(5px);
+    z-index: 999;
+    display: none;
+}
+
+/* Мобильная адаптация */
+@media (max-width: 768px) {
+    .glass-nav-wrapper[b-6mnqyb5qis] {
+        padding: 10px 10px 0 10px;
+    }
+
+    .glass-nav[b-6mnqyb5qis] {
+        padding: 8px 16px;
+    }
+
+    .nav-center[b-6mnqyb5qis] {
+        position: fixed;
+        top: 0;
+        right: -300px;
+        width: 280px;
+        height: 100vh;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(20px);
+        flex-direction: column;
+        padding: 80px 20px 20px;
+        gap: 8px;
+        transition: right 0.3s ease;
+        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+    }
+
+    .nav-center.visible[b-6mnqyb5qis] {
+        right: 0;
+    }
+
+    .nav-link[b-6mnqyb5qis] {
+        width: 100%;
+        padding: 15px 20px;
+        border-radius: 12px;
+    }
+
+    .burger-menu[b-6mnqyb5qis] {
+        display: flex;
+    }
+
+    .brand-text[b-6mnqyb5qis] {
+        display: none;
+    }
+
+    .brand-icon[b-6mnqyb5qis] {
+        font-size: 2rem;
+    }
+}
+
+/* Темная тема (пока заглушка) */
+.glass-nav.dark[b-6mnqyb5qis] {
+    background: rgba(20, 20, 30, 0.8);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.glass-nav.dark .nav-link[b-6mnqyb5qis] {
+    color: #ecf0f1;
+}
+
+/* Анимации */
+@keyframes slideIn-b-6mnqyb5qis {
+     from {
+         opacity: 0;
+         transform: translateY(-20px);
+     }
+     to {
+         opacity: 1;
+         transform: translateY(0);
+     }
+ }
+
+.glass-nav[b-6mnqyb5qis] {
+    animation: slideIn-b-6mnqyb5qis 0.5s ease;
+}
+
+/* Поддержка браузеров */
+@supports not (backdrop-filter: blur(20px)) {
+    .glass-nav[b-6mnqyb5qis] {
+        background: rgba(255, 255, 255, 0.95);
+    }
+}
+/* _content/SchoolProject/Components/Pages/Home.razor.rz.scp.css */

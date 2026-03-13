@@ -1,0 +1,82 @@
+@* @page "/ai" *@
+@* @using MudBlazor *@
+@* @using SchoolProject.Models.DTOs *@
+@* @using SchoolProject.Services.Interfaces *@
+@* @using Microsoft.Extensions.Localization *@
+@* @using Microsoft.AspNetCore.Components.Authorization *@
+@* @inject IAIService AiService *@
+@* @inject IStringLocalizer Localizer *@
+@* @inject AuthenticationStateProvider AuthStateProvider *@
+@* *@
+@* <PageTitle>@Localizer["AIChat"]</PageTitle> *@
+@* *@
+@* <h1>@Localizer["AIChat"]</h1> *@
+@* *@
+@* @if (isAuthenticated) *@
+@* { *@
+@*     <MudSelect T="ChatSessionDto" Label="@Localizer["SelectSession"]" @bind-Value="session" Dense="true" Class="mb-2" Items="sessions" ItemText="@(s => s.Title ?? $"Chat {s.Id}")" /> *@
+@* } *@
+@* *@
+@* <MudPaper Class="chat-window" Style="height:400px; overflow:auto; padding:10px;"> *@
+@*     @foreach (var msg in messages) *@
+@*     { *@
+@*         <div class="chat-message @(msg.IsUser ? "user" : "bot")"> *@
+@*             @msg.Content *@
+@*         </div> *@
+@*     } *@
+@*     @if (isTyping) *@
+@*     { *@
+@*         <div class="chat-message bot">@Localizer["Typing"]...</div> *@
+@*     } *@
+@* </MudPaper> *@
+@* *@
+@* <MudTextField @bind-Value="inputText" Placeholder="@Localizer["AskQuestion"]" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Send" OnAdornmentClick="Send" FullWidth="true" /> *@
+@* *@
+@* @code { *@
+@*     private List<ChatMessageDto> messages = new(); *@
+@*     private string inputText = string.Empty; *@
+@*     private bool isTyping = false; *@
+@* *@
+@*     private bool isAuthenticated = false; *@
+@*     private ChatSessionDto session; *@
+@*     private List<ChatSessionDto> sessions = new(); *@
+@* *@
+@*     protected override async Task OnInitializedAsync() *@
+@*     { *@
+@*         var authState = await AuthStateProvider.GetAuthenticationStateAsync(); *@
+@*         isAuthenticated = authState.User.Identity?.IsAuthenticated ?? false; *@
+@*         if (isAuthenticated) *@
+@*         { *@
+@*             var resp = await AiService.GetMyChats(); *@
+@*             if (resp.IsSuccess && resp.Data != null) *@
+@*                 sessions = resp.Data; *@
+@*         } *@
+@*     } *@
+@* *@
+@*     private async Task Send() *@
+@*     { *@
+@*         if (string.IsNullOrWhiteSpace(inputText)) *@
+@*             return; *@
+@* *@
+@*         messages.Add(new ChatMessageDto { Content = inputText, IsUser = true }); *@
+@*         isTyping = true; *@
+@*         ChatMessageDto responseMsg = null; *@
+@* *@
+@*         if (isAuthenticated && session != null) *@
+@*         { *@
+@*             var resp = await AiService.SendMessage(session.Id, inputText); *@
+@*             if (resp.IsSuccess) responseMsg = resp.Data; *@
+@*         } *@
+@*         else *@
+@*         { *@
+@*             var resp = await AiService.AskQuestion(inputText); *@
+@*             if (resp.IsSuccess) responseMsg = resp.Data; *@
+@*         } *@
+@* *@
+@*         if (responseMsg != null) *@
+@*             messages.Add(responseMsg); *@
+@* *@
+@*         inputText = string.Empty; *@
+@*         isTyping = false; *@
+@*     } *@
+@* } *@

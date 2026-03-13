@@ -1,0 +1,223 @@
+﻿using System.Text;
+using System.Text.Json;
+using ElBruno.LocalEmbeddings;
+using Microsoft.Extensions.AI;
+
+Console.OutputEncoding = Encoding.UTF8;
+Console.InputEncoding = Encoding.UTF8;
+
+// 👇 1. СНАЧАЛА создаем генератор для эмбеддингов
+await using var generator = await LocalEmbeddingGenerator.CreateAsync();
+
+string groqApiKey = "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";
+
+string testDoc = @"
+1. АВТОРИЗАЦИЯ
+Для доступа к API используйте JWT-токены.
+Получите токен: POST https://api.alif.tj/auth
+Заголовок: Authorization: Bearer {token}
+Токен живет 1 час.
+
+2. ПЛАТЕЖИ
+Создание платежа: POST /api/v1/payments
+Параметры: amount (сумма), currency (TJS/RUB/USD), order_id (ваш ID)
+Ответ: payment_url для оплаты
+
+3. ВЕБХУКИ
+Настройка: https://dashboard.alif.tj/settings/webhooks
+События: payment.success, payment.failed
+Формат: POST с JSON и подписью X-Signature
+
+4. ОШИБКИ
+401 - неверный токен
+403 - недостаточно прав
+404 - ресурс не найден
+429 - слишком много запросов
+
+5. ЛИМИТЫ
+Макс. сумма: 1 000 000 TJS
+Мин. сумма: 1 TJS
+Лимит запросов: 100/минута
+
+6. ПОДДЕРЖКА
+Email: support@alif.tj
+Документация: https://docs.alif.tj
+";
+
+string systemPrompt = @"
+Ты — эксперт по анализу документации. Твоя задача — преобразовывать сырой текст в чистую структурированную документацию.
+
+ПРАВИЛА:
+1. Разделяй текст на логические блоки (по смыслу)
+2. Для каждого блока определи:
+   - ЗАГОЛОВОК: кратко, 2-4 слова
+   - ТИП: API, ИНСТРУКЦИЯ, ОШИБКА, ПРЕДУПРЕЖДЕНИЕ, ПРИМЕР
+   - ВАЖНОСТЬ: КРИТИЧНО или ОБЫЧНО
+   - ТЕГИ: 2-4 ключевых слова через запятую
+   - СОДЕРЖАНИЕ: очищенный текст
+
+3. Разделяй блоки пустой строкой
+4. Каждый блок начинай с '###'
+5. Не добавляй информацию из своих знаний
+6. Работай строго с предоставленным текстом
+
+ФОРМАТ:
+### ЗАГОЛОВОК: [заголовок]
+ТИП: [тип]
+ВАЖНОСТЬ: [важность]
+ТЕГИ: [тег1, тег2, тег3]
+СОДЕРЖАНИЕ:
+[текст блока]
+
+### ЗАГОЛОВОК: [следующий заголовок]
+...";
+
+using var client = new HttpClient();
+client.DefaultRequestHeaders.Add("Authorization", $"Bearer {groqApiKey}");
+
+var requestBody = new
+{
+    model = "llama-3.3-70b-versatile",
+    messages = new[]
+    {
+        new { role = "system", content = systemPrompt },
+        new { role = "user", content = testDoc }
+    },
+    temperature = 0.2,
+    max_tokens = 16000
+};
+
+var json = JsonSerializer.Serialize(requestBody);
+var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+
+
+Console.WriteLine("🔄 Отправляю запрос к Groq (Llama 3.3 70B)...");
+string gemmaResponse;
+
+try
+{
+    var response = await client.PostAsync("https://api.groq.com/openai/v1/chat/completions", content);
+    response.EnsureSuccessStatusCode();
+    
+    var responseJson = await response.Content.ReadAsStringAsync();
+    using var doc = JsonDocument.Parse(responseJson);
+    
+    gemmaResponse = doc.RootElement
+        .GetProperty("choices")[0]
+        .GetProperty("message")
+        .GetProperty("content")
+        .GetString();
+    
+    // ... (весь предыдущий код до получения gemmaResponse)
+
+    Console.WriteLine("\n✅ ПОЛУЧЕН ОТВЕТ ОТ GROQ");
+    Console.WriteLine("========================");
+    Console.WriteLine(gemmaResponse); // смотрим что вернул Groq
+
+// 👇 НОВАЯ ЛОГИКА ЧАНКИНГА — по блокам, а не по символам
+    var blocks = gemmaResponse.Split(new[] { "### " }, StringSplitOptions.RemoveEmptyEntries);
+    List<Chunk> chunks = new List<Chunk>();
+
+    foreach (var block in blocks)
+    {
+        if (string.IsNullOrWhiteSpace(block)) continue;
+    
+        // Восстанавливаем полный блок с разделителем
+        string fullBlock = "### " + block.Trim();
+    
+        var result = await generator.GenerateEmbeddingAsync(fullBlock);
+        chunks.Add(new Chunk()
+        {
+            Embending = result.Vector.ToArray(),
+            Text = fullBlock
+        });
+    
+        Console.WriteLine($"Блок {chunks.Count}: {fullBlock.Length} символов");
+    }
+
+// ... (остальной код без изменений)
+
+    Console.WriteLine();
+    Console.WriteLine();
+    Console.WriteLine();
+    Console.WriteLine("Past your question under: ");
+    string userQuestion = Console.ReadLine();
+    
+    var searchResults = await generator.FindClosestAsync(
+        userQuestion,
+        chunks.Select(c => c.Text).ToList(),
+        chunks.Select(c => new Embedding<float>(c.Embending)).ToList(),
+        topK: 3,
+        minScore: 0.2f
+    );
+    
+ // ... (предыдущий код до searchResults)
+
+string context = string.Join("\n\n", searchResults.Select(c => c.Text));
+
+string systemPrompt2 = @"Ты — ассистент, который отвечает на вопросы строго по предоставленному тексту документации.
+
+ПРАВИЛА:
+1. Отвечай ТОЛЬКО на основе информации из контекста.
+2. НЕ используй свои знания — если в контексте нет ответа, скажи: 'В документации нет информации по этому вопросу'.
+3. Отвечай красиво и структурированно:
+   - Используй маркированные списки где уместно
+   - Выделяй важные моменты
+   - Пиши понятным языком
+4. Если контекст содержит техническую информацию (API, коды ошибок), форматируй её аккуратно.
+5. Не добавляй лишних комментариев типа 'согласно документации' или 'как указано в тексте' — просто дай ответ.
+6. Будь краток, но информативен.
+
+ФОРМАТ ОТВЕТА:
+- Начни с прямого ответа на вопрос
+- Если нужно, добавь примеры или уточнения
+- Заверши чётким выводом (если уместно)
+
+Помни: ты работаешь только с предоставленным контекстом, ничего не додумываешь.";
+
+var requestBody2 = new
+{
+    model = "llama-3.3-70b-versatile",
+    messages = new[]
+    {
+        new { role = "system", content = systemPrompt2 },
+        new { role = "user",  content = $"КОНТЕКСТ:\n{context}\n\nВОПРОС: {userQuestion}" }
+    },
+    temperature = 0.2,
+    max_tokens = 1000
+};
+
+// 👇 ВАЖНО: создаем новый контент для второго запроса
+var json2 = JsonSerializer.Serialize(requestBody2);
+var content2 = new StringContent(json2, Encoding.UTF8, "application/json");
+
+var response2 = await client.PostAsync("https://api.groq.com/openai/v1/chat/completions", content2); 
+response2.EnsureSuccessStatusCode();
+    
+var responseJson2 = await response2.Content.ReadAsStringAsync();
+using var doc2 = JsonDocument.Parse(responseJson2);
+    
+var gemmaResponse2 = doc2.RootElement
+    .GetProperty("choices")[0]
+    .GetProperty("message")
+    .GetProperty("content")
+    .GetString();
+    
+Console.WriteLine("\n✅ ОТВЕТ НА ВОПРОС:");
+Console.WriteLine("==================");
+Console.WriteLine(gemmaResponse2);
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"❌ Ошибка: {ex.Message}");
+}
+
+Console.WriteLine("\nНажми любую клавишу для выхода...");
+Console.ReadKey();
+
+public class Chunk
+{
+    public float[] Embending { get; set; }
+    public string Text { get; set; }
+}

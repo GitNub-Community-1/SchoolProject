@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "dgSpecHash": "+O0kAblMIAc=",
+  "success": false,
+  "projectFilePath": "C:\\Users\\LLC LEADER\\OneDrive\\Рабочий стол\\WebApiDotnet\\SimpleCRUDWebAPI\\WebAPI\\WebAPI.csproj",
+  "expectedPackageFiles": [],
+  "logs": [
+    {
+      "code": "NU1301",
+      "level": "Error",
+      "message": "Не удалось загрузить индекс службы для источника https://api.nuget.org/v3/index.json.\r\n  Этот хост неизвестен. (api.nuget.org:443)\r\n  Этот хост неизвестен.",
+      "projectPath": "C:\\Users\\LLC LEADER\\OneDrive\\Рабочий стол\\WebApiDotnet\\SimpleCRUDWebAPI\\WebAPI\\WebAPI.csproj",
+      "filePath": "C:\\Users\\LLC LEADER\\OneDrive\\Рабочий стол\\WebApiDotnet\\SimpleCRUDWebAPI\\WebAPI\\WebAPI.csproj",
+      "libraryId": "Dapper",
+      "targetGraphs": []
+    },
+    {
+      "code": "NU1301",
+      "level": "Error",
+      "message": "Не удалось загрузить индекс службы для источника https://api.nuget.org/v3/index.json.\r\n  Этот хост неизвестен. (api.nuget.org:443)\r\n  Этот хост неизвестен.",
+      "projectPath": "C:\\Users\\LLC LEADER\\OneDrive\\Рабочий стол\\WebApiDotnet\\SimpleCRUDWebAPI\\WebAPI\\WebAPI.csproj",
+      "filePath": "C:\\Users\\LLC LEADER\\OneDrive\\Рабочий стол\\WebApiDotnet\\SimpleCRUDWebAPI\\WebAPI\\WebAPI.csproj",
+      "libraryId": "Npgsql",
+      "targetGraphs": []
+    },
+    {
+      "code": "NU1301",
+      "level": "Error",
+      "message": "Не удалось загрузить индекс службы для источника https://api.nuget.org/v3/index.json.\r\n  Этот хост неизвестен. (api.nuget.org:443)\r\n  Этот хост неизвестен.",
+      "projectPath": "C:\\Users\\LLC LEADER\\OneDrive\\Рабочий стол\\WebApiDotnet\\SimpleCRUDWebAPI\\WebAPI\\WebAPI.csproj",
+      "filePath": "C:\\Users\\LLC LEADER\\OneDrive\\Рабочий стол\\WebApiDotnet\\SimpleCRUDWebAPI\\WebAPI\\WebAPI.csproj",
+      "libraryId": "Swashbuckle.AspNetCore",
+      "targetGraphs": []
+    },
+    {
+      "code": "NU1900",
+      "level": "Warning",
+      "message": "Произошла ошибка при получении данных уязвимости пакета: Не удалось загрузить индекс службы для источника https://api.nuget.org/v3/index.json.",
+      "projectPath": "C:\\Users\\LLC LEADER\\OneDrive\\Рабочий стол\\WebApiDotnet\\SimpleCRUDWebAPI\\WebAPI\\WebAPI.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\LLC LEADER\\OneDrive\\Рабочий стол\\WebApiDotnet\\SimpleCRUDWebAPI\\WebAPI\\WebAPI.csproj",
+      "targetGraphs": []
+    }
+  ]
+}

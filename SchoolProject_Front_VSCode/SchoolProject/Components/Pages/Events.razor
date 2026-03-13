@@ -1,0 +1,70 @@
+@* @page "/events" *@
+@* @using MudBlazor *@
+@* @using SchoolProject.Models.DTOs *@
+@* @using SchoolProject.Services.Interfaces *@
+@* @using Domain.Dtos *@
+@* @using Microsoft.Extensions.Localization *@
+@* @inject IEventService EventService *@
+@* @inject IStringLocalizer Localizer *@
+@* *@
+@* <PageTitle>@Localizer["Events"]</PageTitle> *@
+@* *@
+@* <h1>@Localizer["Events"]</h1> *@
+@* *@
+@* <MudTabs Rounded="true"> *@
+@*     <MudTabPanel Text="@Localizer["Calendar"]"> *@
+@*         <MudDatePicker @bind-Date="selectedDate" Label="@Localizer["SelectDate"]" /> *@
+@*     </MudTabPanel> *@
+@*     <MudTabPanel Text="@Localizer["List"]"> *@
+@*         <MudTable Items="events" Dense="true" Hover="true" Filter="TableFilter"> *@
+@*             <HeaderContent> *@
+@*                 <MudTh>@Localizer["Title"]</MudTh> *@
+@*                 <MudTh>@Localizer["Date"]</MudTh> *@
+@*                 <MudTh>@Localizer["Type"]</MudTh> *@
+@*                 <MudTh></MudTh> *@
+@*             </HeaderContent> *@
+@*             <RowTemplate> *@
+@*                 <MudTd>@context.Title</MudTd> *@
+@*                 <MudTd>@context.Date.ToShortDateString()</MudTd> *@
+@*                 <MudTd>@context.TypeName</MudTd> *@
+@*                 <MudTd> *@
+@*                     <MudButton Size="Size.Small" Variant="Variant.Text" Href="@($"/events/{context.Id}")">@Localizer["Details"]</MudButton> *@
+@*                 </MudTd> *@
+@*             </RowTemplate> *@
+@*         </MudTable> *@
+@*     </MudTabPanel> *@
+@* </MudTabs> *@
+@* *@
+@* @code { *@
+@*     // private MudCalendar calendar; // removed calendar component, using DatePicker instead *@
+@*     private DateTime selectedDate = DateTime.Today; *@
+@*     private List<EventDto> events = new(); *@
+@* *@
+@*     protected override async Task OnInitializedAsync() *@
+@*     { *@
+@*         await LoadUpcoming(); *@
+@*     } *@
+@* *@
+@*     private async Task LoadUpcoming() *@
+@*     { *@
+@*         var resp = await EventService.GetUpcomingEventsAsync(30); *@
+@*         if (resp.IsSuccess && resp.Data != null) *@
+@*             events = resp.Data; *@
+@*     } *@
+@* *@
+@*     private bool TableFilter(EventDto ev) *@
+@*     { *@
+@*         if (selectedDate != DateTime.MinValue && ev.Date.Date != selectedDate.Date) *@
+@*             return false; *@
+@*         return true; *@
+@*     } *@
+@* *@
+@*     private async Task OnDateSelected(DateTime date) *@
+@*     { *@
+@*         selectedDate = date; *@
+@*         var filter = new EventFilterDto { StartDate = date, EndDate = date }; *@
+@*         var resp = await EventService.GetEventsAsync(filter, pageSize: 50); *@
+@*         if (resp.IsSuccess && resp.Data != null) *@
+@*             events = resp.Data.Items; *@
+@*     } *@
+@* } *@

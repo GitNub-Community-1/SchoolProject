@@ -1,0 +1,138 @@
+﻿@page "/aichat"
+@using FinanceHelper.Models.Dtos
+@using Infrastructure.Services
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAiService AiService
+@inject AuthenticationStateProvider AuthProvider
+@inject IJSRuntime JS
+<PageTitle>Чат-AI</PageTitle>
+@attribute [Authorize]
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<div class="chat-container d-flex shadow rounded-4 overflow-hidden border bg-body" style="height: 85vh;">
+    <div class="sidebar bg-light bg-opacity-10 border-end d-flex flex-column" style="width: 280px;">
+        <div class="p-3 border-bottom">
+            <button class="btn btn-primary w-100 rounded-pill shadow-sm" @onclick="CreateNewChat">➕ Новый чат</button>
+        </div>
+        <div class="flex-grow-1 overflow-auto p-2">
+            @foreach (var chat in chatHistory)
+            {
+            <div class="chat-item p-3 mb-2 rounded-3 @(currentChatId == chat.Id ? "active-chat" : "")" @onclick="() => LoadChat(chat.Id)">
+                <div class="fw-bold small text-truncate">@chat.Title</div>
+                <div class="extra-small opacity-50">@chat.CreatedAt.ToShortDateString()</div>
+            </div>
+            }
+        </div>
+    </div>
+
+    <div class="flex-grow-1 d-flex flex-column">
+        <div class="chat-messages flex-grow-1 p-4 overflow-auto" id="msgBox">
+            @foreach (var msg in messages)
+            {
+            <div class="d-flex mb-4 @(msg.Role == "user" ? "justify-content-end" : "justify-content-start")">
+                <div class="msg-bubble p-3 rounded-4 @(msg.Role == "user" ? "bg-primary text-white" : "bg-light border")">
+                    @msg.Content
+                </div>
+            </div>
+            }
+        </div>
+
+        <div class="p-3 border-top bg-card">
+            <div class="input-group bg-body rounded-pill border p-1 shadow-sm">
+                <button class="btn btn-link text-decoration-none mic-btn @(isRecording ? "text-danger animate-pulse" : "")" @onclick="StartVoice">🎙️</button>
+                <input type="text" 
+                       class="form-control border-0 shadow-none bg-transparent px-3" 
+                       placeholder="Спроси ИИ..." 
+                       @bind="userInput" 
+                       @bind:event="oninput"
+                       @onkeyup="@(e => { if(e.Key == "Enter") Send(); })" />
+                <button class="btn btn-primary rounded-pill px-4" @onclick="Send" disabled="@isThinking">Отправить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+private List<ChatSessionDto> chatHistory = new();
+private List<ChatMessageDto> messages = new();
+private string userInput = "";
+private int currentChatId;
+private bool isThinking, isRecording;
+
+protected override async Task OnInitializedAsync() {
+var auth = await AuthProvider.GetAuthenticationStateAsync();
+var userId = int.Parse(auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "1");
+var res = await AiService.GetChatHistoryAsync(userId);
+chatHistory = res.Data ?? new List<ChatSessionDto>();
+if (chatHistory.Any()) await LoadChat(chatHistory[0].Id);
+}
+
+private async Task LoadChat(int id) {
+currentChatId = id;
+var res = await AiService.GetChatMessagesAsync(id);
+messages = res.Data ?? new List<ChatMessageDto>();
+}
+
+private async Task CreateNewChat() {
+        var auth = await AuthProvider.GetAuthenticationStateAsync();
+        var userIdString = auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        
+        if (int.TryParse(userIdString, out int userId)) {
+            var res = await AiService.CreateChatSessionAsync(userId, "Новый чат...");
+            
+            // ИФ ИСПРАВЛЕН: проверяем код 200 и наличие данных
+            if(res != null && res.StatusCode == 200 && res.Data != null) {
+                chatHistory.Insert(0, res.Data);
+                await LoadChat(res.Data.Id);
+            }
+        }
+    }
+
+    private async Task Send() {
+        if (string.IsNullOrWhiteSpace(userInput) || isThinking) return;
+        
+        var text = userInput; 
+        userInput = "";
+        messages.Add(new ChatMessageDto { Role = "user", Content = text, Timestamp = DateTime.Now });
+        isThinking = true;
+
+        // Берем ID юзера для запроса
+        var auth = await AuthProvider.GetAuthenticationStateAsync();
+        var userId = int.Parse(auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
+
+        var res = await AiService.AskAiQuestionAsync(text, userId);
+        
+        // ИФ ИСПРАВЛЕН: проверяем код 200
+        if (res != null && res.StatusCode == 200 && res.Data != null) {
+            messages.Add(new ChatMessageDto { Role = "assistant", Content = res.Data, Timestamp = DateTime.Now });
+            
+            // Переименование чата (если это первое сообщение юзера)
+            if (messages.Count <= 3) {
+                 var titleRes = await AiService.AskAiQuestionAsync($"Придумай название из 2 слов для темы: {text}. Ответь ТОЛЬКО названием.", userId);
+                 
+                 // ИФ ИСПРАВЛЕН
+                 if (titleRes != null && titleRes.StatusCode == 200) {
+                     await AiService.UpdateChatTitleAsync(currentChatId, titleRes.Data);
+                     var currentChat = chatHistory.FirstOrDefault(c => c.Id == currentChatId);
+                     if (currentChat != null) currentChat.Title = titleRes.Data;
+                 }
+            }
+        }
+        isThinking = false;
+        StateHasChanged(); // Форсируем обновление UI
+        await JS.InvokeVoidAsync("scrollToBottom", "msgBox");
+        }
+
+
+
+private void StartVoice() => isRecording = !isRecording; // Сюда JS Whisper
+}
+
+<style>
+    .chat-item { cursor: pointer; transition: 0.2s; }
+    .chat-item:hover { background: rgba(var(--bs-primary-rgb), 0.1); }
+    .active-chat { background: rgba(var(--bs-primary-rgb), 0.15); border-left: 4px solid #0d6efd; }
+    .msg-bubble { max-width: 75%; }
+    .extra-small { font-size: 0.7rem; }
+</style>

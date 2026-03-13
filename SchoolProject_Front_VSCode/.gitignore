@@ -1,0 +1,30 @@
+# Rider / .NET (универсальный — работает рекурсивно)
+**/[Bb]in/
+**/[Oo]bj/
+**/.idea/
+**/.vs/
+**/.vscode/
+
+# Rider specific
+**/.idea/**
+**/*.sln.iml
+**/*.user
+**/*.userosscache
+**/*.suo
+**/*.userprefs
+
+# .NET Core / build
+**/packages/
+**/TestResults/
+**/publish/
+
+# Logs and temp
+**/logs/
+**/temp/
+**/tmp/
+**/*.log
+**/*.tmp
+
+# OS junk
+**/.DS_Store
+**/Thumbs.db

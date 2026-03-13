@@ -1,0 +1,14 @@
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\bin\Debug\net9.0\BraincesOlympic.exe
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\bin\Debug\net9.0\BraincesOlympic.deps.json
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\bin\Debug\net9.0\BraincesOlympic.runtimeconfig.json
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\bin\Debug\net9.0\BraincesOlympic.dll
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\bin\Debug\net9.0\BraincesOlympic.pdb
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\obj\Debug\net9.0\BraincesOlympic.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\obj\Debug\net9.0\BraincesOlympic.AssemblyInfoInputs.cache
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\obj\Debug\net9.0\BraincesOlympic.AssemblyInfo.cs
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\obj\Debug\net9.0\BraincesOlympic.csproj.CoreCompileInputs.cache
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\obj\Debug\net9.0\BraincesOlympic.dll
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\obj\Debug\net9.0\refint\BraincesOlympic.dll
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\obj\Debug\net9.0\BraincesOlympic.pdb
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\obj\Debug\net9.0\BraincesOlympic.genruntimeconfig.cache
+C:\Users\mardo\Desktop\WebApiDotnet\BraincesOlympic\BraincesOlympic\obj\Debug\net9.0\ref\BraincesOlympic.dll

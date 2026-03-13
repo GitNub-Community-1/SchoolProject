@@ -1,0 +1,52 @@
+@* @page "/contacts" *@
+@* @using MudBlazor *@
+@* @using SchoolProject.Models.DTOs *@
+@* @using SchoolProject.Services.Interfaces *@
+@* @using Microsoft.Extensions.Localization *@
+@* @inject IStringLocalizer Localizer *@
+@* *@
+@* <PageTitle>@Localizer["Contacts"]</PageTitle> *@
+@* *@
+@* <h1>@Localizer["Contacts"]</h1> *@
+@* *@
+@* <div class="map-container mb-4" style="height:400px;"> *@
+@*     <!-- простой iframe карты, замените на ключ и url по необходимости --> *@
+@*     <iframe width="100%" height="100%" src="https://maps.google.com/maps?q=school&amp;t=&amp;z=13&amp;ie=UTF8&amp;iwloc=&amp;output=embed" frameborder="0" allowfullscreen></iframe> *@
+@* </div> *@
+@* *@
+@* <div class="contact-info mb-4"> *@
+@*     <p><strong>@Localizer["Address"]:</strong> 123 Main Street, City, Country <!-- заменить реальным адресом --></p> *@
+@*     <p><strong>@Localizer["Phone"]:</strong> +1 (555) 123‑4567 <!-- заменить --></p> *@
+@*     <p><strong>@Localizer["Email"]:</strong> info@schoolx.edu <!-- заменить --></p> *@
+@* </div> *@
+@* *@
+@* <h2>@Localizer["SendMessage"]</h2> *@
+@* <MudForm @ref="contactForm" OnValidSubmit="SubmitContact"> *@
+@*     <MudTextField @bind-Value="contact.Name" Label="@Localizer["Name"]" Required="true" /> *@
+@*     <MudTextField @bind-Value="contact.Email" Label="@Localizer["Email"]" Required="true" /> *@
+@*     <MudTextField @bind-Value="contact.Subject" Label="@Localizer["Subject"]" /> *@
+@*     <MudTextField @bind-Value="contact.Message" Label="@Localizer["Message"]" MultiLine="true" Rows="4" Required="true" /> *@
+@*     <MudButton Type="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">@Localizer["Send"]</MudButton> *@
+@* </MudForm> *@
+@* *@
+@* @code { *@
+@*     private MudForm contactForm; *@
+@*     private ContactModel contact = new(); *@
+@* *@
+@*     private async Task SubmitContact() *@
+@*     { *@
+@*         // TODO: отправлять форму на API или email *@
+@*         Console.WriteLine($"Contact: {contact.Name} {contact.Email} {contact.Message}"); *@
+@*         contact = new ContactModel(); *@
+@*         await contactForm.Reset(); *@
+@*         Snackbar.Add(@"Сообщение отправлено (заглушка)", Severity.Success); *@
+@*     } *@
+@* *@
+@*     private class ContactModel *@
+@*     { *@
+@*         public string Name { get; set; } *@
+@*         public string Email { get; set; } *@
+@*         public string Subject { get; set; } *@
+@*         public string Message { get; set; } *@
+@*     } *@
+@* } *@

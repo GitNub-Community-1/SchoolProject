@@ -1,0 +1,30 @@
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\bin\Debug\net9.0\Infrastructure.deps.json
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\bin\Debug\net9.0\Infrastructure.dll
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\bin\Debug\net9.0\Infrastructure.pdb
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\bin\Debug\net9.0\Domain.dll
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\bin\Debug\net9.0\Domain.pdb
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.csproj.AssemblyReference.cache
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.AssemblyInfoInputs.cache
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.AssemblyInfo.cs
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastr.15EFFBFE.Up2Date
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.dll
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\obj\Debug\net9.0\refint\Infrastructure.dll
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.pdb
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Infrastructure\obj\Debug\net9.0\ref\Infrastructure.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\bin\Debug\net9.0\Infrastructure.deps.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\bin\Debug\net9.0\Infrastructure.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\bin\Debug\net9.0\Infrastructure.pdb
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\bin\Debug\net9.0\Domain.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\bin\Debug\net9.0\Domain.pdb
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.csproj.AssemblyReference.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.AssemblyInfoInputs.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.AssemblyInfo.cs
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastr.15EFFBFE.Up2Date
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\obj\Debug\net9.0\refint\Infrastructure.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\obj\Debug\net9.0\Infrastructure.pdb
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Infrastructure\obj\Debug\net9.0\ref\Infrastructure.dll

@@ -1,0 +1,68 @@
+﻿@page "/somonstore"
+@using System.Net
+@rendermode InteractiveServer
+@inject IMainCategoryService MainCategoryService
+<PageTitle>SomonStore</PageTitle>
+
+<h1>Добро пожаловать в SomonStore</h1>
+
+@if (_mainCategoryDtos == null)
+{
+    <p>
+        <em>Loading Categories...</em>
+    </p>
+}
+else
+{
+    <table class="table">
+        <thead>
+        <tr >
+            <th>ID</th>
+            <th aria-label="Full name of main category">Name</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var category in _mainCategoryDtos)
+        {
+            <tr >
+                <td>@category.Id</td>
+            <td><NavLink style="text-decoration: none; color:blue;" href="@($"/subcategory/{category.Id}")">
+                @category.Name
+                </NavLink></td>
+                @* <td> *@
+                @*     <button class="btn btn-sm btn-warning" *@
+                @*             @onclick="() => Edit(user.Id)"> *@
+                @*         Edit *@
+                @*     </button> *@
+                @*     <button class="btn btn-sm btn-danger" *@
+                @*             @onclick="() => Delete(user.Id)"> *@
+                @*         Delete *@
+                @*     </button> *@
+                @* </td> *@
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<MainCategoryDto> _mainCategoryDtos;    
+    MainCategoryFilter _filter;
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(500);
+        _filter = new MainCategoryFilter();
+        var response = await MainCategoryService.GetMainCategoryAsync(_filter);
+        _mainCategoryDtos = response.Data;
+    }
+
+    //
+    // void Create() => Nav.NavigateTo("/users/create");
+    // void Edit(long id) => Nav.NavigateTo($"/users/edit/{id}");
+    //
+    // async Task Delete(long id)
+    // {
+    //     UserService.Delete(id);
+    //     users = await UserService.GetListAsync();
+    // }
+}

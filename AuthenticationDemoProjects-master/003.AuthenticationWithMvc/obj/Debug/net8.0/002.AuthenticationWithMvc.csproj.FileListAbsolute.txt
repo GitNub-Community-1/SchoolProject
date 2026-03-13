@@ -1,0 +1,65 @@
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\bin\Debug\net8.0\appsettings.json
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.staticwebassets.runtime.json
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.staticwebassets.endpoints.json
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.exe
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.deps.json
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.runtimeconfig.json
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.dll
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.pdb
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.AssemblyInfoInputs.cache
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.AssemblyInfo.cs
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.csproj.CoreCompileInputs.cache
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.RazorAssemblyInfo.cache
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.RazorAssemblyInfo.cs
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\scopedcss\bundle\002.AuthenticationWithMvc.styles.css
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\scopedcss\projectbundle\002.AuthenticationWithMvc.bundle.scp.css
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets\msbuild.002.AuthenticationWithMvc.Microsoft.AspNetCore.StaticWebAssets.props
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets\msbuild.002.AuthenticationWithMvc.Microsoft.AspNetCore.StaticWebAssetEndpoints.props
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets\msbuild.build.002.AuthenticationWithMvc.props
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets\msbuild.buildMultiTargeting.002.AuthenticationWithMvc.props
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets\msbuild.buildTransitive.002.AuthenticationWithMvc.props
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets.pack.json
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.dll
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\refint\002.AuthenticationWithMvc.dll
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.pdb
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.genruntimeconfig.cache
+C:\Users\amirbeki.mirzozoda\Documents\Lessons\csharp_course_materials-main\course\week7\day1\Authentication\003.AuthenticationWithMvc\obj\Debug\net8.0\ref\002.AuthenticationWithMvc.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\bin\Debug\net8.0\appsettings.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.staticwebassets.runtime.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.staticwebassets.endpoints.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.exe
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.deps.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.runtimeconfig.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\bin\Debug\net8.0\002.AuthenticationWithMvc.pdb
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.AssemblyInfoInputs.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.AssemblyInfo.cs
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.csproj.CoreCompileInputs.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.RazorAssemblyInfo.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.RazorAssemblyInfo.cs
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\scopedcss\bundle\002.AuthenticationWithMvc.styles.css
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\scopedcss\projectbundle\002.AuthenticationWithMvc.bundle.scp.css
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\refint\002.AuthenticationWithMvc.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.pdb
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\002.AuthenticationWithMvc.genruntimeconfig.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\WebApiDotnet\AuthenticationDemoProjects-master\003.AuthenticationWithMvc\obj\Debug\net8.0\ref\002.AuthenticationWithMvc.dll

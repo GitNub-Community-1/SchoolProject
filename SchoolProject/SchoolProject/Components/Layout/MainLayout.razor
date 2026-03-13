@@ -1,0 +1,94 @@
+﻿@inherits LayoutComponentBase
+
+<!-- Навбар сверху (приклеен) -->
+<NavMenu />
+
+<!-- Основной контент — без фиксированной высоты -->
+<main class="main">
+    @Body
+</main>
+
+<!-- Ошибки Blazor -->
+<div id="blazor-error-ui" class="error-ui">
+    <div class="error-ui__container">
+        <span>⚠️ Произошла ошибка</span>
+        <a href="." class="reload">⟳ Перезагрузить</a>
+        <span class="dismiss">✕</span>
+    </div>
+</div>
+
+<style>
+    /* ===== СБРОС ===== */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #f5f7fa;
+        color: #2c3e50;
+        overflow-x: hidden;
+    }
+
+    /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+    .main {
+        padding-top: 100px; /* Отступ под навбар */
+        width: 100%;
+        /* Убрал min-height — теперь высота от контента */
+    }
+
+    /* ===== ОШИБКИ BLAZOR ===== */
+    .error-ui {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2000;
+        display: none;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 100px;
+        padding: 12px 24px;
+        box-shadow: 0 10px 30px rgba(231, 76, 60, 0.3);
+        border: 1px solid rgba(231, 76, 60, 0.3);
+        font-size: 0.9rem;
+    }
+
+    .error-ui .reload {
+        background: #e74c3c;
+        color: white;
+        text-decoration: none;
+        padding: 6px 16px;
+        border-radius: 50px;
+        transition: all 0.2s;
+    }
+
+    .error-ui .reload:hover {
+        background: #c0392b;
+    }
+
+    .error-ui .dismiss {
+        cursor: pointer;
+        opacity: 0.5;
+    }
+
+    .error-ui .dismiss:hover {
+        opacity: 1;
+    }
+
+    /* ===== МОБИЛКА ===== */
+    @@media (max-width: 768px) {
+        .main {
+            padding-top: 80px;
+        }
+
+        .error-ui {
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            width: 90%;
+            justify-content: center;
+        }
+    }
+</style>

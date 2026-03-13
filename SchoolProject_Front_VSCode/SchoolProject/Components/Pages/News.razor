@@ -1,0 +1,44 @@
+@* @page "/news" *@
+@* @using MudBlazor *@
+@* @using SchoolProject.Models.DTOs *@
+@* @using SchoolProject.Services.Interfaces *@
+@* @using Microsoft.Extensions.Localization *@
+@* @inject INewsService NewsService *@
+@* @inject IStringLocalizer Localizer *@
+@* *@
+@* <PageTitle>@Localizer["News"]</PageTitle> *@
+@* *@
+@* <h1>@Localizer["News"]</h1> *@
+@* *@
+@* <MudTextField @bind-Value="searchText" Placeholder="@Localizer["Search"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="mb-3" /> *@
+@* *@
+@* <MudTable Items="newsItems" ServerData="LoadServerData" Hover="true" Bordered="true" Striped="true"> *@
+@*     <HeaderContent> *@
+@*         <MudTh>@Localizer["Title"]</MudTh> *@
+@*         <MudTh>@Localizer["Published"]</MudTh> *@
+@*         <MudTh></MudTh> *@
+@*     </HeaderContent> *@
+@*     <RowTemplate> *@
+@*         <MudTd>@context.Title</MudTd> *@
+@*         <MudTd>@context.PublishedAt.ToShortDateString()</MudTd> *@
+@*         <MudTd><MudButton Size="Size.Small" Variant="Variant.Text" Href="@($"/news/{context.Id}")">@Localizer["ReadMore"]</MudButton></MudTd> *@
+@*     </RowTemplate> *@
+@* </MudTable> *@
+@* *@
+@* @code { *@
+@*     private string searchText = string.Empty; *@
+@*     private IEnumerable<NewsDto> newsItems; *@
+@* *@
+@*     private async Task<TableData<NewsDto>> LoadServerData(TableState state) *@
+@*     { *@
+@*         var page = state.Page + 1; *@
+@*         var pageSize = state.PageSize; *@
+@*         var resp = await NewsService.GetNewsAsync(page, pageSize); *@
+@*         if (resp.IsSuccess && resp.Data != null) *@
+@*         { *@
+@*             newsItems = resp.Data.Items; *@
+@*             return new TableData<NewsDto> { Items = resp.Data.Items, TotalItems = resp.Data.TotalCount }; *@
+@*         } *@
+@*         return new TableData<NewsDto> { Items = Array.Empty<NewsDto>(), TotalItems = 0 }; *@
+@*     } *@
+@* } *@

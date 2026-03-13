@@ -1,0 +1,43 @@
+@* @page "/events/{id:int}" *@
+@* @using MudBlazor *@
+@* @using SchoolProject.Models.DTOs *@
+@* @using SchoolProject.Services.Interfaces *@
+@* @using Microsoft.Extensions.Localization *@
+@* @inject IEventService EventService *@
+@* @inject IStringLocalizer Localizer *@
+@* *@
+@* <PageTitle>@Localizer["EventDetail"]</PageTitle> *@
+@* *@
+@* @if (evt == null) *@
+@* { *@
+@*     <MudProgressCircular Indeterminate="true" /> *@
+@* } *@
+@* else *@
+@* { *@
+@*     <h1>@evt.Title</h1> *@
+@*     <p><strong>@Localizer["When"]:</strong> @evt.Date.ToString("f")</p> *@
+@*     <p><strong>@Localizer["Location"]:</strong> @evt.Location</p> *@
+@*     <div>@((MarkupString)evt.Description)</div> *@
+@*     <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Register">@Localizer["RegisterForEvent"]</MudButton> *@
+@* } *@
+@* *@
+@* @code { *@
+@*     [Parameter] public int id { get; set; } *@
+@*     private EventDto evt; *@
+@* *@
+@*     protected override async Task OnParametersSetAsync() *@
+@*     { *@
+@*         var resp = await EventService.GetEvent(id); *@
+@*         if (resp.IsSuccess) *@
+@*             evt = resp.Data; *@
+@*     } *@
+@* *@
+@*     private async Task Register() *@
+@*     { *@
+@*         var resp = await EventService.RegisterForEvent(id); *@
+@*         if (resp.IsSuccess) *@
+@*             Snackbar.Add(@"Registered", Severity.Success); *@
+@*         else *@
+@*             Snackbar.Add(@"Error registering", Severity.Error); *@
+@*     } *@
+@* } *@

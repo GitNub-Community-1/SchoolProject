@@ -1,0 +1,46 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@inherits LayoutComponentBase
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu/>
+    </div>
+
+    <main >
+        <div class="top-row px-4" style="display: flex; gap: 10px;">
+            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            @if (isAuthenticated)
+            {
+                <p>Добро пожаловать, @authState.User.Identity.Name!</p>
+            }
+            else
+            {
+                <button style="background-color: transparent; border-radius: 20px; border:none; "><NavLink href="/registration" style="text-decoration: none;color:deepskyblue;">Регистрация</NavLink></button>
+                <button style="background-color: transparent; border-radius: 20px; border:none;"><NavLink href="/login" style="text-decoration: none; color:darkgreen;">Логин</NavLink></button>
+            }
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private bool isAuthenticated;
+    AuthenticationState authState;
+
+    protected override async Task OnInitializedAsync()
+    {
+        authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        isAuthenticated = authState.User.Identity?.IsAuthenticated ?? false;
+    }
+}

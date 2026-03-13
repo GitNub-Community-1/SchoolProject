@@ -1,0 +1,83 @@
+@* @page "/teachers" *@
+@* @using MudBlazor *@
+@* @using SchoolProject.Models.DTOs *@
+@* @using SchoolProject.Services.Interfaces *@
+@* @using Domain.Dtos *@
+@* @using Microsoft.Extensions.Localization *@
+@* @inject IStringLocalizer Localizer *@
+@* *@
+@* <PageTitle>@Localizer["Teachers"]</PageTitle> *@
+@* *@
+@* <h1>@Localizer["Teachers"]</h1> *@
+@* *@
+@* <div class="toolbar mb-4"> *@
+@*     <MudTextField @bind-Value="searchText" Placeholder="@Localizer["SearchByName"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="mr-4" /> *@
+@*     <MudSelect T="string" @bind-Value="selectedSubject" Label="@Localizer["FilterBySubject"]" Style="min-width:200px;"> *@
+@*         <MudSelectItem Value="@null">@Localizer["All"]</MudSelectItem> *@
+@*         @foreach (var subj in allSubjects) *@
+@*         { *@
+@*             <MudSelectItem Value="@subj">@subj</MudSelectItem> *@
+@*         } *@
+@*     </MudSelect> *@
+@* </div> *@
+@* *@
+@* <MudGrid Gutter="GutterSize.Small"> *@
+@*     @foreach (var t in filteredTeachers) *@
+@*     { *@
+@*         <MudItem xs="12" sm="6" md="4"> *@
+@*             <MudCard Class="teacher-card" Style="cursor:pointer" OnClick="() => ShowDetails(t)"> *@
+@*                 <MudCardMedia Image='@(string.IsNullOrEmpty(t.PhotoUrl) ? "assets/images/teacher_placeholder.png" : t.PhotoUrl)' Height="200px" /> *@
+@*                 <MudCardContent> *@
+@*                     <h3>@t.Name</h3> *@
+@*                     <p>@t.Subject</p> *@
+@*                     <p>@t.Experience</p> *@
+@*                 </MudCardContent> *@
+@*             </MudCard> *@
+@*         </MudItem> *@
+@*     } *@
+@* </MudGrid> *@
+@* *@
+@* <MudDialog @bind-IsOpen="showDialog" MaxWidth="MaxWidth.Small"> *@
+@*     <DialogContent> *@
+@*         @if (currentTeacher != null) *@
+@*         { *@
+@*             <MudText Typo="Typo.h5">@currentTeacher.Name</MudText> *@
+@*             <MudDivider /> *@
+@*             <p><strong>@Localizer["Subject"]:</strong> @currentTeacher.Subject</p> *@
+@*             <p><strong>@Localizer["Experience"]:</strong> @currentTeacher.Experience</p> *@
+@*             <p>@currentTeacher.Bio</p> *@
+@*         } *@
+@*     </DialogContent> *@
+@* </MudDialog> *@
+@* *@
+@* @code { *@
+@*     private List<TeacherDto> teachers = new(); *@
+@*     private List<string> allSubjects = new(); *@
+@*     private string searchText = string.Empty; *@
+@*     private string selectedSubject = string.Empty; *@
+@*     private bool showDialog = false; *@
+@*     private TeacherDto currentTeacher; *@
+@* *@
+@*     protected override void OnInitialized() *@
+@*     { *@
+@*         // placeholder data, later load from your own API or database *@
+@*         teachers = new List<TeacherDto> *@
+@*         { *@
+@*             new() { Name = "Ms. Anna Smith", Subject = "Mathematics", Experience = "10 years", Bio = "Expert in algebra and geometry.", PhotoUrl = "assets/images/teacher_1.jpg" }, *@
+@*             new() { Name = "Mr. John Doe", Subject = "Physics", Experience = "8 years", Bio = "Loves explaining quantum mechanics.", PhotoUrl = "assets/images/teacher_2.jpg" }, *@
+@*             new() { Name = "Mrs. Maria Garcia", Subject = "Literature", Experience = "12 years", Bio = "Passionate about classics and poetry.", PhotoUrl = "assets/images/teacher_3.jpg" }, *@
+@*             // add more placeholder entries *@
+@*         }; *@
+@*         allSubjects = teachers.Select(t => t.Subject).Distinct().ToList(); *@
+@*     } *@
+@* *@
+@*     private IEnumerable<TeacherDto> filteredTeachers => teachers *@
+@*         .Where(t => string.IsNullOrWhiteSpace(searchText) || t.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase)) *@
+@*         .Where(t => string.IsNullOrWhiteSpace(selectedSubject) || t.Subject == selectedSubject); *@
+@* *@
+@*     private void ShowDetails(TeacherDto t) *@
+@*     { *@
+@*         currentTeacher = t; *@
+@*         showDialog = true; *@
+@*     } *@
+@* } *@

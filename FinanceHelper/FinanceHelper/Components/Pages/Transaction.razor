@@ -1,0 +1,326 @@
+﻿@page "/transactions"
+@using FinanceHelper.Models.Dtos
+@using FinanceHelper.Models.Enums
+@using Infrastructure.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@implements IDisposable
+@inject ITransactionService TransactionService
+@inject IWalletService WalletService
+@inject NavigationManager Nav
+@inject AuthenticationStateProvider AuthProvider
+@inject ThemeService ThemeService
+
+<PageTitle>Транзакции | FinanceFlow</PageTitle>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+@* Основная оболочка с динамическим классом темы *@
+<div class="transactions-page @(ThemeService.IsDarkMode ? "dark-theme" : "light-theme")">
+    
+    <div class="container-fluid px-lg-5 py-4">
+        
+        @* --- HEADER SECTION --- *@
+        <header class="d-flex justify-content-between align-items-center mb-5 animate-slide-down">
+            <div>
+                <h1 class="display-5 fw-bold m-0 gradient-text">История операций</h1>
+                <p class="text-muted">Отслеживайте свои финансы в реальном времени</p>
+            </div>
+            
+            @* Та самая кнопка-плюс: теперь она идеальна *@
+            <button class="btn-add-transaction shadow-glow" @onclick='() => Nav.NavigateTo("/create-transaction")'>
+                <i class="bi bi-plus-lg"></i>
+                <span class="d-none d-md-inline ms-2">Новая запись</span>
+            </button>
+        </header>
+
+        @* --- FILTERS SECTION --- *@
+        <div class="glass-card mb-5 animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="filter-label"><i class="bi bi-tag-fill me-2"></i>Тип</label>
+                    <select class="form-select-custom" @onchange="OnTypeFilterChanged">
+                        <option value="">Все операции</option>
+                        <option value="@CategoryType.Income">Доходы (+)</option>
+                        <option value="@CategoryType.Expense">Расходы (-)</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="filter-label"><i class="bi bi-wallet2 me-2"></i>Кошелек</label>
+                    <select class="form-select-custom" @onchange="OnWalletFilterChanged">
+                        <option value="0">Все счета</option>
+                        @foreach (var w in userWallets) {
+                            <option value="@w.Id" selected="@(filters.WalletId == w.Id)">@w.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="filter-label"><i class="bi bi-calendar-event me-2"></i>С даты</label>
+                    <input type="date" class="form-select-custom" @onchange="OnDateFilterChanged" />
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button class="btn-action btn-search w-100" @onclick="ApplyFilters">
+                        <i class="bi bi-funnel"></i> Фильтр
+                    </button>
+                    <button class="btn-action btn-reset" @onclick="ResetFilters" title="Сбросить">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        @* --- TRANSACTIONS LIST --- *@
+        @if (isLoading) {
+            <div class="d-flex justify-content-center py-5">
+                <div class="loader-ripple"><div></div><div></div></div>
+            </div>
+        } else {
+            <div class="transactions-grid">
+                @if (pagedResult?.Items.Any() == true) {
+                    @foreach (var item in pagedResult.Items) {
+                        <div class="t-item-card animate-card-entry" @onclick="() => OpenDetails(item)">
+                            <div class="t-icon-box @(item.Type == CategoryType.Income ? "is-income" : "is-expense")">
+                                <i class="bi @(item.Type == CategoryType.Income ? "bi-graph-up-arrow" : "bi-cart-dash")"></i>
+                            </div>
+                            
+                            <div class="t-details">
+                                <h6 class="fw-bold m-0">@item.CategoryName</h6>
+                                <small class="text-muted">@item.WalletName • @item.Date.ToString("dd MMM, HH:mm")</small>
+                            </div>
+
+                            <div class="t-amount ms-auto text-end">
+                                <div class="fw-bold fs-5 @(item.Type == CategoryType.Income ? "text-success" : "text-amount")">
+                                    @(item.Type == CategoryType.Income ? "+" : "-")@item.Amount.ToString("N0")
+                                </div>
+                                <div class="currency-tag">@GetCurrency(item.WalletId)</div>
+                            </div>
+
+                            <button class="btn-delete-small" @onclick="() => AskDelete(item.Id)" @onclick:stopPropagation="true">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    }
+                } else {
+                    <div class="text-center py-5 opacity-50">
+                        <i class="bi bi-search fs-1"></i>
+                        <p class="mt-3">Ничего не найдено по этим фильтрам</p>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@* --- MODAL CONFIRMATION --- *@
+@if (showDeleteConfirm) {
+    <div class="modal-backdrop-custom animate-fade-in">
+        <div class="modal-glass-card animate-pop-in">
+            <h4 class="fw-bold mb-3">Удалить транзакцию?</h4>
+            <p class="text-muted">Это действие нельзя отменить. Баланс кошелька будет пересчитан.</p>
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-light w-100 rounded-pill" @onclick="() => showDeleteConfirm = false">Отмена</button>
+                <button class="btn btn-danger w-100 rounded-pill shadow-danger" @onclick="ExecuteDelete">Удалить</button>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    /* ПЕРЕМЕННЫЕ ТЕМЫ */
+    .light-theme {
+        --bg-page: #f8f9fa;
+        --bg-card: rgba(255, 255, 255, 0.8);
+        --text-main: #212529;
+        --border-color: rgba(0, 0, 0, 0.08);
+        --input-bg: #ffffff;
+        --amount-color: #dc3545;
+    }
+
+    .dark-theme {
+        --bg-page: #121212;
+        --bg-card: rgba(30, 30, 30, 0.8);
+        --text-main: #f8f9fa;
+        --border-color: rgba(255, 255, 255, 0.1);
+        --input-bg: #1e1e1e;
+        --amount-color: #ff6b6b;
+    }
+
+    .transactions-page {
+        min-height: 100vh;
+        background-color: var(--bg-page);
+        color: var(--text-main);
+        transition: all 0.4s ease;
+    }
+
+    /* ЗАГОЛОВОК И ГРАДИЕНТ */
+    .gradient-text {
+        background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* КНОПКА ДОБАВЛЕНИЯ */
+    .btn-add-transaction {
+        background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+        color: white; border: none; padding: 12px 24px;
+        border-radius: 16px; font-weight: 600;
+        transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .btn-add-transaction:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 20px rgba(13, 110, 253, 0.4); }
+
+    /* ГЛАСС-МОРФИЗМ */
+    .glass-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border-color);
+        border-radius: 24px; padding: 25px;
+    }
+
+    /* ФОРМЫ */
+    .filter-label { font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; opacity: 0.7; }
+    .form-select-custom {
+        width: 100%; padding: 12px; border-radius: 12px;
+        background: var(--input-bg); color: var(--text-main);
+        border: 1px solid var(--border-color); transition: 0.3s;
+    }
+    .form-select-custom:focus { outline: none; border-color: #0d6efd; box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1); }
+
+    /* КНОПКИ ДЕЙСТВИЙ */
+    .btn-action { border-radius: 12px; padding: 12px; border: none; font-weight: bold; transition: 0.2s; }
+    .btn-search { background: #0d6efd; color: white; }
+    .btn-reset { background: rgba(108, 117, 125, 0.1); color: var(--text-main); width: 50px; }
+    .btn-action:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+    /* КАРТОЧКИ ТРАНЗАКЦИЙ */
+    .transactions-grid { display: flex; flex-direction: column; gap: 12px; }
+    .t-item-card {
+        display: flex; align-items: center; padding: 16px 20px;
+        background: var(--bg-card); border: 1px solid var(--border-color);
+        border-radius: 20px; cursor: pointer; transition: 0.3s;
+        gap: 15px;
+    }
+    .t-item-card:hover { transform: translateX(8px); background: var(--border-color); }
+
+    .t-icon-box {
+        width: 48px; height: 48px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    }
+    .is-income { background: rgba(25, 135, 84, 0.1); color: #198754; }
+    .is-expense { background: rgba(108, 117, 125, 0.1); color: #6c757d; }
+
+    .text-amount { color: var(--amount-color); }
+    .currency-tag { font-size: 0.75rem; font-weight: bold; opacity: 0.6; }
+
+    .btn-delete-small {
+        background: transparent; border: none; color: #dc3545;
+        margin-left: 15px; opacity: 0; transition: 0.3s;
+    }
+    .t-item-card:hover .btn-delete-small { opacity: 1; }
+
+    /* АНИМАЦИИ */
+    .animate-slide-down { animation: slideDown 0.6s ease-out both; }
+    .animate-fade-in { animation: fadeIn 0.8s ease-out both; }
+    .animate-card-entry { animation: cardIn 0.5s ease-out both; }
+
+    @@keyframes slideDown { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @@keyframes cardIn { 
+        from { opacity: 0; transform: scale(0.95) translateX(-20px); } 
+        to { opacity: 1; transform: scale(1) translateX(0); } 
+    }
+
+    /* МОДАЛКА */
+    .modal-backdrop-custom {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(8px); z-index: 9999;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .modal-glass-card {
+        background: var(--bg-card); border: 1px solid var(--border-color);
+        padding: 40px; border-radius: 32px; max-width: 400px; text-align: center;
+    }
+    
+    .loader-ripple { display: inline-block; position: relative; width: 80px; height: 80px; }
+    .loader-ripple div { position: absolute; border: 4px solid #0d6efd; opacity: 1; border-radius: 50%; animation: loader-ripple 1s cubic-bezier(0, 0.2, 0.8, 1) infinite; }
+    .loader-ripple div:nth-child(2) { animation-delay: -0.5s; }
+    @@keyframes loader-ripple { 0% { top: 36px; left: 36px; width: 0; height: 0; opacity: 0; } 4.9% { top: 36px; left: 36px; width: 0; height: 0; opacity: 0; } 5% { top: 36px; left: 36px; width: 0; height: 0; opacity: 1; } 100% { top: 0px; left: 0px; width: 72px; height: 72px; opacity: 0; } }
+</style>
+
+@code {
+    private TransactionFilters filters = new TransactionFilters { PageNumber = 1, PageSize = 50 };
+    private PagedResult<TransactionDto>? pagedResult;
+    private List<WalletSummaryDto> userWallets = new();
+    private bool isLoading = true;
+    private bool showDeleteConfirm = false;
+    private int transactionToDeleteId;
+    private int currentUserId;
+
+    protected override async Task OnInitializedAsync() {
+        ThemeService.OnThemeChanged += StateHasChanged;
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var claim = authState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        
+        if (claim != null && int.TryParse(claim.Value, out currentUserId)) {
+            filters.UserId = currentUserId;
+            var wRes = await WalletService.GetWalletsAsync(currentUserId);
+            if (wRes.StatusCode == 200) userWallets = wRes.Data ?? new();
+            await LoadTransactions();
+        }
+    }
+
+    private async Task LoadTransactions() {
+        isLoading = true;
+        StateHasChanged(); // Чтобы показать лоадер
+        var res = await TransactionService.GetTransactionsAsync(filters);
+        if (res.StatusCode == 200) pagedResult = res.Data;
+        isLoading = false;
+    }
+
+    // ЛОГИКА ФИЛЬТРАЦИИ (Фиксы тут)
+    private async Task OnTypeFilterChanged(ChangeEventArgs e) {
+        var val = e.Value?.ToString();
+        filters.Type = string.IsNullOrEmpty(val) ? null : Enum.Parse<CategoryType>(val);
+        await LoadTransactions();
+    }
+
+    private async Task OnWalletFilterChanged(ChangeEventArgs e) {
+        if (int.TryParse(e.Value?.ToString(), out int id)) {
+            filters.WalletId = id > 0 ? id : null;
+            await LoadTransactions();
+        }
+    }
+
+    private async Task OnDateFilterChanged(ChangeEventArgs e) {
+        if (DateTime.TryParse(e.Value?.ToString(), out var date)) filters.FromDate = date;
+        else filters.FromDate = null;
+        await LoadTransactions();
+    }
+
+    private async Task ApplyFilters() => await LoadTransactions();
+
+    private async Task ResetFilters() {
+        filters = new TransactionFilters { UserId = currentUserId, PageNumber = 1, PageSize = 50 };
+        await LoadTransactions();
+    }
+
+    private void AskDelete(int id) {
+        transactionToDeleteId = id;
+        showDeleteConfirm = true;
+    }
+
+    private async Task ExecuteDelete() {
+        var res = await TransactionService.DeleteTransactionAsync(transactionToDeleteId);
+        showDeleteConfirm = false;
+        await LoadTransactions();
+    }
+
+    private string GetCurrency(int walletId) => 
+        userWallets.FirstOrDefault(w => w.Id == walletId)?.Currency.ToString() ?? "TJS";
+
+    private void OpenDetails(TransactionDto item) {
+        // Здесь можно открыть модалку с деталями, если нужно
+    }
+
+    public void Dispose() => ThemeService.OnThemeChanged -= StateHasChanged;
+}

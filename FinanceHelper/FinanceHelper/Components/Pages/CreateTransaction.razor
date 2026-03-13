@@ -1,0 +1,249 @@
+﻿@page "/create-transaction"
+@using FinanceHelper.Models.Dtos
+@using FinanceHelper.Models.Enums
+@using Infrastructure.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@inject ITransactionService TransactionService
+@inject IWalletService WalletService
+@inject ICategoryService CategoryService
+@inject NavigationManager Nav
+@inject AuthenticationStateProvider AuthProvider
+
+<PageTitle>Новая транзакция</PageTitle>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<div class="transaction-page">
+    <div class="container py-4">
+        
+        <div class="header-section mb-4 d-flex align-items-center justify-content-between">
+            <div>
+                <h2 class="fw-bold m-0">Создание транзакции</h2>
+                <p class="text-muted">Заполните данные для учета финансов</p>
+            </div>
+            <button class="btn-close-custom" @onclick='() => Nav.NavigateTo("/transactions")'><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        @if (isLoading)
+        {
+            <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+        }
+        else
+        {
+            <EditForm Model="@transactionModel" OnValidSubmit="HandleValidSubmit">
+                <DataAnnotationsValidator />
+
+                <div class="row g-4">
+                    <div class="col-12 col-lg-7">
+                        <div class="glass-card main-form">
+                            
+                            @* ТИП ОПЕРАЦИИ *@
+                            <div class="type-toggle-wrapper mb-4">
+                                <button type="button" class="type-btn expense @(transactionModel.Type == CategoryType.Expense ? "active" : "")" 
+                                        @onclick="() => SetType(CategoryType.Expense)">
+                                    <i class="bi bi-dash-circle me-2"></i>Расход
+                                </button>
+                                <button type="button" class="type-btn income @(transactionModel.Type == CategoryType.Income ? "active" : "")" 
+                                        @onclick="() => SetType(CategoryType.Income)">
+                                    <i class="bi bi-plus-circle me-2"></i>Доход
+                                </button>
+                            </div>
+
+                            @* СУММА *@
+                            <div class="amount-display mb-4">
+                                <label>Сумма операции</label>
+                                <div class="amount-input-wrapper">
+                                    <span class="currency">@selectedCurrency</span>
+                                    <InputNumber @bind-Value="transactionModel.Amount" class="huge-input" placeholder="0.00" @oninput="OnAmountInput" />
+                                </div>
+                                <ValidationMessage For="@(() => transactionModel.Amount)" class="text-danger" />
+                            </div>
+
+                            <div class="fields-grid">
+                                @* КАТЕГОРИЯ *@
+                                <div class="input-group-custom">
+                                    <label><i class="bi bi-tag me-2"></i>Категория</label>
+                                    <InputSelect @bind-Value="transactionModel.CategoryId" class="form-control-custom">
+                                        <option value="0">Выберите категорию</option>
+                                        @foreach (var cat in filteredCategories)
+                                        {
+                                            <option value="@cat.Id">@cat.Name</option>
+                                        }
+                                    </InputSelect>
+                                    <ValidationMessage For="@(() => transactionModel.CategoryId)" class="text-danger" />
+                                </div>
+
+                                @* ДАТА *@
+                                <div class="input-group-custom">
+                                    <label><i class="bi bi-calendar3 me-2"></i>Дата</label>
+                                    <InputDate @bind-Value="transactionModel.Timestamp" class="form-control-custom" />
+                                </div>
+
+                                @* КОММЕНТАРИЙ *@
+                                <div class="input-group-custom full-width">
+                                    <label><i class="bi bi-pencil-square me-2"></i>Комментарий</label>
+                                    <InputText @bind-Value="transactionModel.Comment" class="form-control-custom" placeholder="Добавьте комментарий)" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* ВЫБОР КОШЕЛЬКА *@
+                    <div class="col-12 col-lg-5">
+                        <div class="glass-card wallet-picker">
+                            <h5 class="mb-3 fw-bold">Выберите счет</h5>
+                            <div class="wallet-grid">
+                                @foreach (var w in userWallets)
+                                {
+                                    <div class="wallet-item @(transactionModel.WalletId == w.Id ? "active" : "")" 
+                                         style="--wallet-color: @(string.IsNullOrEmpty(w.ColorHex) ? "#6366f1" : w.ColorHex)"
+                                         @onclick="() => SelectWallet(w)">
+                                        <div class="wallet-icon">
+                                            <i class="bi bi-credit-card-2-front"></i>
+                                        </div>
+                                        <div class="wallet-details">
+                                            <span class="name">@w.Name</span>
+                                            <span class="balance">Баланс: @w.Balance.ToString("N2") @w.Currency</span>
+                                        </div>
+                                        @if (transactionModel.WalletId == w.Id) { <i class="bi bi-check-circle-fill select-badge"></i> }
+                                    </div>
+                                }
+                            </div>
+                            <ValidationMessage For="@(() => transactionModel.WalletId)" class="text-danger" />
+
+                            <button type="submit" class="btn-submit-main mt-4" disabled="@isSubmitting">
+                                @if(isSubmitting) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                                Подтвердить транзакцию
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>
+
+<style>
+    /* Твои базовые стили с моими правками по адаптивности и анимации */
+    :root {
+        --bg-page: #f8f9fa;
+        --bg-card: #ffffff;
+        --accent: #6366f1;
+        --expense: #ff4d4f;
+        --income: #2ecc71;
+        --border-color: #e9ecef;
+        --input-fill: #f1f3f5;
+        --text-primary: #1a1d21;
+        --text-muted: #6c757d;
+    }
+
+    .transaction-page { background: var(--bg-page); min-height: 100vh; color: var(--text-primary); }
+    .glass-card { background: var(--bg-card); border-radius: 24px; padding: 30px; border: 1px solid var(--border-color); }
+
+    /* Переключатель типа */
+    .type-toggle-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--input-fill); padding: 6px; border-radius: 16px; }
+    .type-btn { border: none; padding: 12px; border-radius: 12px; background: transparent; color: var(--text-muted); font-weight: 700; transition: 0.3s; }
+    .type-btn.active.expense { background: var(--expense); color: white; box-shadow: 0 4px 12px rgba(255, 77, 79, 0.3); }
+    .type-btn.active.income { background: var(--income); color: white; box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3); }
+
+    /* Поле суммы */
+    .amount-input-wrapper { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .huge-input { background: transparent; border: none; font-size: 3.5rem; font-weight: 800; color: var(--text-primary); width: 200px; text-align: center; outline: none; }
+    .currency { font-size: 2rem; color: var(--accent); font-weight: 700; }
+
+    /* Поля ввода */
+    .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .full-width { grid-column: span 2; }
+    .form-control-custom { width: 100%; padding: 12px; background: var(--input-fill); border: 1px solid var(--border-color); border-radius: 12px; outline: none; }
+
+    /* Кошельки - АНИМАЦИЯ И ЦВЕТ */
+    .wallet-grid { display: flex; flex-direction: column; gap: 12px; }
+    .wallet-item { 
+        display: flex; align-items: center; padding: 15px; background: var(--input-fill); 
+        border-radius: 16px; cursor: pointer; border: 2px solid transparent; 
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); position: relative;
+    }
+    .wallet-item.active { border-color: var(--wallet-color); background: var(--bg-card); transform: scale(1.02); }
+    .wallet-icon { width: 45px; height: 45px; background: var(--wallet-color); color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-right: 15px; }
+    .select-badge { position: absolute; right: 20px; color: var(--wallet-color); font-size: 1.3rem; }
+    
+    .btn-submit-main { width: 100%; background: var(--accent); color: white; border: none; padding: 18px; border-radius: 18px; font-weight: 700; transition: 0.3s; }
+    .btn-close-custom { border: none; background: var(--input-fill); width: 40px; height: 40px; border-radius: 50%; }
+
+    /* АДАПТИВНОСТЬ */
+    @@media (max-width: 992px) {
+        .fields-grid { grid-template-columns: 1fr; }
+        .full-width { grid-column: span 1; }
+        .huge-input { font-size: 2.5rem; width: 150px; }
+        .wallet-grid { 
+            flex-direction: row; 
+            overflow-x: auto; 
+            padding-bottom: 10px;
+            scrollbar-width: none;
+        }
+        .wallet-grid::-webkit-scrollbar { display: none; }
+        .wallet-item { min-width: 260px; }
+    }
+</style>
+
+@code {
+    private TransactionCreateDto transactionModel = new() { Timestamp = DateTime.Now, Type = CategoryType.Expense };
+    private List<WalletSummaryDto> userWallets = new();
+    private List<CategoryDto> allCategories = new();
+    private List<CategoryDto> filteredCategories => allCategories.Where(c => c.Type == transactionModel.Type).ToList();
+    
+    private string selectedCurrency = "TJS";
+    private bool isLoading = true;
+    private bool isSubmitting = false;
+    private int currentUserId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var claim = authState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        
+        if (claim != null && int.TryParse(claim.Value, out currentUserId))
+        {
+            // Загружаем кошельки
+            var wRes = await WalletService.GetWalletsAsync(currentUserId);
+            if (wRes.StatusCode == 200) userWallets = wRes.Data ?? new();
+
+            // Загружаем категории
+            var cRes = await CategoryService.GetCategoryAsync(currentUserId);
+            if (cRes.StatusCode == 200) allCategories = cRes.Data ?? new();
+
+            // Установка дефолтов
+            if (userWallets.Any()) SelectWallet(userWallets.First());
+        }
+        isLoading = false;
+    }
+
+    private void SetType(CategoryType type)
+    {
+        transactionModel.Type = type;
+        transactionModel.CategoryId = 0; // Сброс категории при смене типа
+    }
+
+    private void SelectWallet(WalletSummaryDto wallet)
+    {
+        transactionModel.WalletId = wallet.Id;
+        selectedCurrency = wallet.Currency.ToString();
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (transactionModel.CategoryId == 0 || transactionModel.WalletId == 0) return;
+        
+        isSubmitting = true;
+        var res = await TransactionService.AddTransactionAsync(transactionModel, currentUserId);
+        if (res.StatusCode == 200)
+        {
+            Nav.NavigateTo("/transactions");
+        }
+        isSubmitting = false;
+    }
+
+    private void OnAmountInput(ChangeEventArgs e) 
+    {
+        // Можно добавить логику валидации "на лету"
+    }
+}

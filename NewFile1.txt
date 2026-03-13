@@ -1,0 +1,328 @@
+﻿
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using ElBruno.LocalEmbeddings; // локальные эмбеддинги
+
+class Program
+{
+    static async Task Main()
+    {
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.WriteLine("=== 🏠 ЛОКАЛЬНЫЙ RAG (LM Studio + Local Embeddings) ===\n");
+
+        // 1️⃣ ИНИЦИАЛИЗАЦИЯ локальных эмбеддингов
+        // при первом запуске скачает модель (~80 МБ)
+        Console.WriteLine("🔄 Загружаем модель эмбеддингов (скачается один раз)...");
+        using var embedder = new LocalEmbeddingGenerator();
+        Console.WriteLine("✅ Модель эмбеддингов готова!\n");
+
+        // 2️⃣ НАШИ ДОКУМЕНТЫ - 5 рецептов
+        var recipes = new List<string>
+        {
+            "Курица с овощами: куриное филе 500г, перец, лук, морковь. Курицу нарезать, обжарить, добавить овощи, тушить 20 мин.",
+            "Паста карбонара: спагетти 200г, бекон 100г, яйца 2шт, пармезан. Спагетти отварить, бекон обжарить, смешать с яйцами.",
+            "Сырники: творог 400г, яйцо, мука, сахар. Смешать, жарить на масле 3-4 мин с каждой стороны.",
+            "Шарлотка: яблоки 4шт, яйца 3шт, сахар 150г, мука 150г. Яйца взбить с сахаром, добавить муку, залить яблоки, выпекать.",
+            "Плов с курицей: курица 500г, рис 300г, морковь, лук. Курицу обжарить, добавить лук с морковью, залить водой, выложить рис."
+        };
+        
+        Console.WriteLine($"📚 Загружено {recipes.Count} рецептов\n");
+
+        // 3️⃣ ПОЛУЧАЕМ ЭМБЕДДИНГИ (локально, без API)
+        Console.WriteLine("🔄 Считаем эмбеддинги для рецептов...");
+        var chunks = new List<(string Text, float[] Embedding)>();
+        
+        for (int i = 0; i < recipes.Count; i++)
+        {
+            // Генерируем эмбеддинг для текста
+            var result = await embedder.GenerateEmbeddingAsync(recipes[i]);
+            var vector = result.Vector.ToArray(); // float[]
+            
+            chunks.Add((recipes[i], vector));
+            Console.WriteLine($"  ✓ Рецепт {i + 1}: {recipes[i].Substring(0, 30)}...");
+        }
+        Console.WriteLine($"✅ Все эмбеддинги готовы (размерность: {chunks[0].Embedding.Length})\n");
+
+        // 4️⃣ ФУНКЦИЯ ПОИСКА ПО ЭМБЕДДИНГАМ
+        async Task SearchAndAsk(string question)
+        {
+            Console.WriteLine($"\n❓ Вопрос: \"{question}\"");
+            
+            // Получаем эмбеддинг вопроса
+            var qResult = await embedder.GenerateEmbeddingAsync(question);
+            var qVector = qResult.Vector.ToArray();
+            
+            // Считаем похожесть со всеми чанками
+            var similarities = new List<(string Text, float Score)>();
+            
+            foreach (var chunk in chunks)
+            {
+                var score = CosineSimilarity(qVector, chunk.Embedding);
+                similarities.Add((chunk.Text, score));
+            }
+            
+            // Берём топ-3 с порогом 0.6
+            var topChunks = similarities
+                .Where(x => x.Score > 0.6f)
+                .OrderByDescending(x => x.Score)
+                .Take(3)
+                .ToList();
+            
+            Console.WriteLine($"Найдено похожих чанков: {topChunks.Count}");
+            foreach (var item in topChunks)
+            {
+                Console.WriteLine($"  - {item.Score:F2}: {item.Text.Substring(0, 40)}...");
+            }
+            
+            if (!topChunks.Any())
+            {
+                Console.WriteLine("📌 Ответ: Нет информации в документации");
+                return;
+            }
+            
+            // Формируем контекст для LLM
+            var context = string.Join("\n\n", topChunks.Select(x => x.Text));
+            
+            // Отправляем в локальную LLM (LM Studio)
+            var answer = await AskLocalLLM(question, context);
+            Console.WriteLine($"📌 Ответ: {answer}");
+        }
+
+        // 5️⃣ ФУНКЦИЯ ЗАПРОСА К LM STUDIO (локальная LLM)
+        async Task<string> AskLocalLLM(string question, string context)
+        {
+            using var client = new HttpClient();
+            
+            // LM Studio по умолчанию на порту 1234
+            var requestBody = new
+            {
+                model = "qwen_qwen3_1.7b.gguf", // или то что загружено в LM Studio
+                messages = new[]
+                {
+                    new { 
+                        role = "system", 
+                        content = "Ты - ассистент, который отвечает строго по предоставленному контексту. Не используй свои знания. Если в контексте нет информации - скажи 'Нет информации'." 
+                    },
+                    new { 
+                        role = "user", 
+                        content = $"Контекст:\n{context}\n\nВопрос: {question}" 
+                    }
+                },
+                temperature = 0.2,
+                max_tokens = 200
+            };
+            
+            var json = JsonSerializer.Serialize(requestBody);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            
+            try
+            {
+                // LM Studio API совместим с OpenAI
+                var response = await client.PostAsync("http://localhost:1234/v1/chat/completions", content);
+                response.EnsureSuccessStatusCode();
+                
+                var responseJson = await response.Content.ReadAsStringAsync();
+                using var doc = JsonDocument.Parse(responseJson);
+                
+                return doc.RootElement
+                    .GetProperty("choices")[0]
+                    .GetProperty("message")
+                    .GetProperty("content")
+                    .GetString();
+            }
+            catch (Exception ex)
+            {
+                return $"⚠️ Ошибка: LM Studio не запущена или модель не загружена. Подробно: {ex.Message}";
+            }
+        }
+
+        // 6️⃣ КОСИНУСНАЯ БЛИЗОСТЬ
+        float CosineSimilarity(float[] v1, float[] v2)
+        {
+            float dot = 0, mag1 = 0, mag2 = 0;
+            for (int i = 0; i < v1.Length; i++)
+            {
+                dot += v1[i] * v2[i];
+                mag1 += v1[i] * v1[i];
+                mag2 += v2[i] * v2[i];
+            }
+            mag1 = (float)Math.Sqrt(mag1);
+            mag2 = (float)Math.Sqrt(mag2);
+            return mag1 == 0 || mag2 == 0 ? 0 : dot / (mag1 * mag2);
+        }
+
+        // 7️⃣ ТЕСТИРУЕМ
+        await SearchAndAsk("Что приготовить из курицы?");
+        await SearchAndAsk("Как сделать сырники?");
+        await SearchAndAsk("Есть рецепт суши?"); // Этого нет
+        
+        Console.WriteLine("\n✅ Готово! Нажми любую клавишу...");
+        Console.ReadKey();
+    }
+}
+/*using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using OpenAI;
+using OpenAI.Embeddings;
+using OpenAI.Chat;
+
+class Program
+{
+    private const string ApiKey = "твой-ключ-сюда";
+    private const float Threshold = 0.7f;
+    private const int TopK = 3;
+
+    static async Task Main()
+    {
+        Console.WriteLine("=== 🍳 ПРОСТЕЙШИЙ RAG СКРИПТ (OpenAI 2.8.0) ===\n");
+
+        // Рецепты
+        var recipes = new List<string>
+        {
+            "Для приготовления курицы с овощами возьми куриное филе 500 грамм, болгарский перец 2 штуки, лук 1 штуку, морковь 1 штуку, соль и перец по вкусу. Курицу нужно нарезать кубиками и обжарить до золотистой корочки. Потом добавить нарезанные овощи и тушить под крышкой 15-20 минут. Подавать можно с рисом или гречкой.",
+            
+            "Паста карбонара готовится так: спагетти 200 грамм, бекон 100 грамм, яйца 2 штуки, сыр пармезан 50 грамм, чеснок, соль и перец. Сначала отвари спагетти до состояния al dente. Параллельно обжарь бекон с чесноком. Отдельно взбей яйца с тертым сыром. Когда спагетти готовы, смешай их с беконом, добавь яичную смесь и быстро перемешай. Прогрей 1-2 минуты помешивая.",
+            
+            "Для греческого салата нарежь помидоры 2 штуки, огурцы 2 штуки, болгарский перец 1 штуку, красный лук 1 штуку крупными кусками. Добавь сыр фета 200 грамм нарезанный кубиками и маслины. Заправь оливковым маслом, посыпь орегано и посоли. Все аккуратно перемешай.",
+            
+            "Борщ с говядиной: возьми говядину 400 грамм, свеклу 2 штуки, капусту 300 грамм, картофель 3 штуки, морковь 1 штуку, лук 1 штуку, томатную пасту. Сначала свари бульон из говядины. Свеклу натри и потуши с томатной пастой. В бульон добавь нарезанный картофель и капусту, вари 10 минут. Потом добавь зажарку из лука и моркови, тушеную свеклу. Вари еще 10 минут. Подавай со сметаной.",
+            
+            "Сырники из творога: творог 400 грамм разомни вилкой, добавь яйцо 1 штуку, муку 4 столовые ложки, сахар 2 столовые ложки, щепотку соли и ванилин. Все перемешай до однородности. Сформируй сырники, обваляй в муке. Жарь на растительном масле по 3-4 минуты с каждой стороны. Лучше всего подавать со сметаной или вареньем.",
+            
+            "Овощное рагу: кабачки 2 штуки, баклажаны 2 штуки, помидоры 3 штуки, перец болгарский 1 штуку, лук 1 штуку, морковь 1 штуку, чеснок и зелень. Все овощи нарежь кубиками. Сначала обжарь лук с морковью, потом добавь баклажаны и кабачки, туши 10 минут. Затем добавь перец и помидоры, туши еще 10 минут. В конце добавь измельченный чеснок и зелень.",
+            
+            "Шарлотка с яблоками: яблоки 4 штуки очисти и нарежь, яйца 3 штуки взбей с сахаром 150 грамм до пышной пены. Добавь муку 150 грамм с разрыхлителем, аккуратно перемешай. Форму смажь маслом, выложи яблоки, посыпь корицей. Залей тестом. Выпекай при 180 градусах 30-40 минут.",
+            
+            "Ленивые голубцы: фарш 500 грамм смешай с мелко нашинкованной капустой 300 грамм, отварным рисом 100 грамм, мелко нарезанным луком, солью и перцем. Сформируй котлеты, обжарь их с двух сторон. Переложи в сотейник, залей соусом из томатной пасты и сметаны. Туши 30 минут под крышкой.",
+            
+            "Омлет с помидорами: яйца 3 штуки взбей с молоком 50 мл, солью и перцем. Помидор 1 штуку нарежь кубиками и обжарь на сковороде 1-2 минуты. Залей яичной смесью, накрой крышкой и готовь на медленном огне 5-7 минут. Перед подачей посыпь зеленью.",
+            
+            "Плов с курицей: курицу 500 грамм обжарь до золотистой корочки в казане. Добавь лук 2 штуки и морковь 2 штуки нарезанные соломкой, жарь еще 5 минут. Залей водой так чтобы покрыло мясо, посоли, добавь зиру и куркуму. Выложи промытый рис 300 грамм, воткни зубчики чеснока. Вари без крышки пока вода не выпарится, потом накрой крышкой и на маленьком огне еще 20 минут."
+        };
+
+        Console.WriteLine($"📚 Загружено {recipes.Count} рецептов\n");
+
+        // Инициализируем OpenAI клиент
+        var client = new OpenAIClient(ApiKey);
+        var embeddingClient = client.GetEmbeddingClient("text-embedding-3-small");
+        var chatClient = client.GetChatClient("gpt-3.5-turbo");
+
+        // ПОЛУЧАЕМ ЭМБЕДДИНГИ - исправлено для OpenAI 2.8.0
+        Console.WriteLine("🔄 Получаем эмбеддинги для рецептов...");
+        var embeddings = new List<float[]>();
+
+        for (int i = 0; i < recipes.Count; i++)
+        {
+            // GenerateEmbeddingAsync возвращает EmbeddingResponse
+            var result = await embeddingClient.GenerateEmbeddingAsync(recipes[i]);
+            
+            // ✅ ПРАВИЛЬНО для версии 2.8.0
+            // result.Value - это OpenAIEmbedding
+            // ToReadOnlyMemory() - метод который дает ReadOnlyMemory<float>
+            var embeddingMemory = result.Value.ToReadOnlyMemory();
+            var embeddingArray = embeddingMemory.ToArray(); // Превращаем в float[]
+            
+            embeddings.Add(embeddingArray);
+            Console.WriteLine($"  ✓ Рецепт {i + 1} готов");
+            await Task.Delay(200);
+        }
+        Console.WriteLine("✅ Все эмбеддинги получены!\n");
+
+        // Функция для поиска похожих рецептов
+        async Task AskQuestion(string question)
+        {
+            Console.WriteLine($"\n❓ Вопрос: \"{question}\"");
+            
+            // Получаем эмбеддинг вопроса
+            var questionResult = await embeddingClient.GenerateEmbeddingAsync(question);
+            var questionMemory = questionResult.Value.ToReadOnlyMemory();
+            var questionEmbedding = questionMemory.ToArray();
+            
+            // Ищем похожие рецепты
+            var similarities = new List<(string Recipe, float Score, int Index)>();
+            
+            for (int i = 0; i < recipes.Count; i++)
+            {
+                var score = CosineSimilarity(questionEmbedding, embeddings[i]);
+                similarities.Add((recipes[i], score, i));
+            }
+            
+            // Берем топ-K рецептов, которые выше порога
+            var topRecipes = similarities
+                .Where(x => x.Score > Threshold)
+                .OrderByDescending(x => x.Score)
+                .Take(TopK)
+                .ToList();
+            
+            Console.WriteLine($"Найдено рецептов: {topRecipes.Count}");
+            foreach (var item in topRecipes)
+            {
+                Console.WriteLine($"  - Рецепт {item.Index + 1} (схожесть: {item.Score:F2})");
+            }
+            
+            if (!topRecipes.Any())
+            {
+                Console.WriteLine("📌 Ответ: В документации нет информации по этому вопросу");
+                return;
+            }
+            
+            // Формируем контекст из найденных рецептов
+            var context = string.Join("\n\n", topRecipes.Select(x => x.Recipe));
+            
+            // Отправляем в GPT
+            var prompt = $"""
+            Контекст (рецепты):
+            {context}
+            
+            Вопрос: {question}
+            
+            Ответь на вопрос, используя ТОЛЬКО информацию из контекста.
+            Если в контексте нет ответа - скажи "Нет информации".
+            Ответ должен быть кратким и понятным.
+            """;
+            
+            var response = await chatClient.CompleteChatAsync(
+                new UserChatMessage(prompt)
+            );
+            
+            var answer = response.Value.Content[0].Text;
+            Console.WriteLine($"📌 Ответ: {answer}");
+        }
+
+        // Задаем вопросы
+        await AskQuestion("Что приготовить из курицы?");
+        await AskQuestion("Есть что-то без мяса?");
+        await AskQuestion("Как сделать сладкое?");
+        await AskQuestion("Рецепт плова");
+        await AskQuestion("Как приготовить суши?");
+        
+        Console.WriteLine("\n✅ Готово!");
+    }
+
+    // Косинусная близость
+    static float CosineSimilarity(float[] v1, float[] v2)
+    {
+        float dot = 0, mag1 = 0, mag2 = 0;
+        
+        for (int i = 0; i < v1.Length; i++)
+        {
+            dot += v1[i] * v2[i];
+            mag1 += v1[i] * v1[i];
+            mag2 += v2[i] * v2[i];
+        }
+        
+        mag1 = (float)Math.Sqrt(mag1);
+        mag2 = (float)Math.Sqrt(mag2);
+        
+        return mag1 == 0 || mag2 == 0 ? 0 : dot / (mag1 * mag2);
+    }
+}*/
+

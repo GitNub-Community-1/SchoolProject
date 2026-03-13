@@ -1,0 +1,31 @@
+﻿@page "/register"
+@using Domain.Dtos
+@inject NavigationManager Nav
+<PageTitle>Регистрация</PageTitle>
+<div class="auth-container d-flex align-items-center justify-content-center py-5">
+    <div class="auth-card p-4 p-md-5 shadow-lg rounded-5 border border-white border-opacity-10">
+        <h2 class="fw-bold mb-2 text-center">Регистрация</h2>
+        <p class="text-muted text-center small mb-4">Начните управлять финансами с ИИ</p>
+        <form method="post" action="/account/register">
+            <AntiforgeryToken />
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <input type="text" name="FirstName" class="form-control rounded-pill bg-dark bg-opacity-10 border-0" placeholder="Имя" required />
+                </div>
+                <div class="col-6">
+                    <input type="text" name="LastName" class="form-control rounded-pill bg-dark bg-opacity-10 border-0" placeholder="Фамилия" required />
+                </div>
+            </div>
+
+            <input type="email" name="Email" class="form-control rounded-pill bg-dark bg-opacity-10 border-0 mb-3" placeholder="Email" required />
+            <input type="text" name="Username" class="form-control rounded-pill bg-dark bg-opacity-10 border-0 mb-3" placeholder="Username" required />
+            
+            <input type="password" name="Password" class="form-control rounded-pill bg-dark bg-opacity-10 border-0 mb-3" placeholder="Пароль" required />
+            <input type="password" name="ConfirmPassword" class="form-control rounded-pill bg-dark bg-opacity-10 border-0 mb-4" placeholder="Повторите пароль" required />
+
+            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold mb-3">Создать аккаунт</button>
+        </form>
+        <a href="/login" class="btn btn-link w-100 text-muted btn-sm text-decoration-none text-center d-block">Уже есть аккаунт?</a>
+    </div>
+</div>

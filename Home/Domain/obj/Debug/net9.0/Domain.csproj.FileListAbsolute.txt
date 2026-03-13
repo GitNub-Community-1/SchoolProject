@@ -1,0 +1,22 @@
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\bin\Debug\net9.0\Domain.deps.json
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\bin\Debug\net9.0\Domain.dll
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\bin\Debug\net9.0\Domain.pdb
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.AssemblyInfoInputs.cache
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.AssemblyInfo.cs
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.csproj.CoreCompileInputs.cache
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.dll
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\obj\Debug\net9.0\refint\Domain.dll
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.pdb
+C:\Users\Shamsiddin\Desktop\Новая папка (6)\Domain\obj\Debug\net9.0\ref\Domain.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\bin\Debug\net9.0\Domain.deps.json
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\bin\Debug\net9.0\Domain.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\bin\Debug\net9.0\Domain.pdb
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.AssemblyInfoInputs.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.AssemblyInfo.cs
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.csproj.CoreCompileInputs.cache
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\obj\Debug\net9.0\refint\Domain.dll
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\obj\Debug\net9.0\Domain.pdb
+C:\Users\LLC LEADER\OneDrive\Рабочий стол\C#+Sql\Новая папка (6)\Domain\obj\Debug\net9.0\ref\Domain.dll

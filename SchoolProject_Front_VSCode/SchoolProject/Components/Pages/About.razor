@@ -1,0 +1,83 @@
+@* @page "/about" *@
+@* @using MudBlazor *@
+@* @using SchoolProject.Models.DTOs *@
+@* @using SchoolProject.Services.Interfaces *@
+@* @using Microsoft.Extensions.Localization *@
+@* @inject HttpClient Http *@
+@* @inject IStringLocalizer Localizer *@
+@* *@
+@* <PageTitle>@Localizer["AboutTitle"]</PageTitle> *@
+@* *@
+@* <h1>@Localizer["AboutTitle"]</h1> *@
+@* *@
+@* <section class="about-history"> *@
+@*     @if (string.IsNullOrEmpty(schoolHistory)) *@
+@*     { *@
+@*         <MudProgressCircular Indeterminate="true" /> *@
+@*     } *@
+@*     else *@
+@*     { *@
+@*         <p>@schoolHistory</p> *@
+@*     } *@
+@* </section> *@
+@* *@
+@* <!-- фотогалерея --> *@
+@* <section class="about-gallery"> *@
+@*     <MudGrid> *@
+@*         <MudItem xs="12" sm="6" md="4"> *@
+@*             <MudPaper Class="gallery-item"> *@
+@*                 <img src="assets/images/gallery1.jpg" alt="School building" /> *@
+@*             </MudPaper> *@
+@*         </MudItem> *@
+@*         <MudItem xs="12" sm="6" md="4"> *@
+@*             <MudPaper Class="gallery-item"> *@
+@*                 <img src="assets/images/gallery2.jpg" alt="Students working" /> *@
+@*             </MudPaper> *@
+@*         </MudItem> *@
+@*         <MudItem xs="12" sm="6" md="4"> *@
+@*             <MudPaper Class="gallery-item"> *@
+@*                 <img src="assets/images/gallery3.jpg" alt="Laboratory" /> *@
+@*             </MudPaper> *@
+@*         </MudItem> *@
+@*     </MudGrid> *@
+@*     <!-- TODO: заменить пути картинок и добавить больше в папку wwwroot/assets/images --> *@
+@* </section> *@
+@* *@
+@* <section class="about-director"> *@
+@*     <MudCard Style="max-width:400px; margin:auto;"> *@
+@*         <MudCardMedia Image="assets/images/director.jpg" Alt="Director" Height="250px" /> *@
+@*         <MudCardContent> *@
+@*             <h3>Dr. Alice Johnson</h3> <!-- placeholder, replace with real name --> *@
+@*             <p> *@
+@*                 Добро пожаловать в нашу школу! <!-- placeholder speech, replace later --> *@
+@*             </p> *@
+@*         </MudCardContent> *@
+@*     </MudCard> *@
+@* </section> *@
+@* *@
+@* <section class="about-achievements"> *@
+@*     <h2>@Localizer["Achievements"]</h2> *@
+@*     <ul> *@
+@*         <li>20 лет безупречной работы</li> *@
+@*         <li>500+ выпускников успешно поступили в ВУЗы</li> *@
+@*         <li>Награда «Лучшая школа года» 2023</li> *@
+@*         <!-- TODO: добавить реальные достижения --> *@
+@*     </ul> *@
+@* </section> *@
+@* *@
+@* @code { *@
+@*     private string schoolHistory; *@
+@* *@
+@*     protected override async Task OnInitializedAsync() *@
+@*     { *@
+@*         try *@
+@*         { *@
+@*             // Загружается из файла на сервере (wwwroot/school_info.txt), заменить по надобности *@
+@*             schoolHistory = await Http.GetStringAsync("school_info.txt"); *@
+@*         } *@
+@*         catch *@
+@*         { *@
+@*             schoolHistory = "История школы будет здесь when you replace this text"; *@
+@*         } *@
+@*     } *@
+@* } *@

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, ...</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, ...</value>
+  </resheader>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Добро пожаловать в нашу школу</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>О нас</value>
+  </data>
+  <data name="Teachers" xml:space="preserve">
+    <value>Учителя</value>
+  </data>
+  <data name="Students" xml:space="preserve">
+    <value>Ученики</value>
+  </data>
+  <data name="FAQ" xml:space="preserve">
+    <value>Вопросы и ответы</value>
+  </data>
+  <data name="Feedback" xml:space="preserve">
+    <value>Обратная связь</value>
+  </data>
+  <data name="AIChat" xml:space="preserve">
+    <value>ИИ чат</value>
+  </data>
+  <!-- ... дополнительные ключи ... -->
+</root>

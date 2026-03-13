@@ -1,0 +1,14 @@
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\bin\Debug\net9.0\Hacaton.exe
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\bin\Debug\net9.0\Hacaton.deps.json
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\bin\Debug\net9.0\Hacaton.runtimeconfig.json
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\bin\Debug\net9.0\Hacaton.dll
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\bin\Debug\net9.0\Hacaton.pdb
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\obj\Debug\net9.0\Hacaton.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\obj\Debug\net9.0\Hacaton.AssemblyInfoInputs.cache
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\obj\Debug\net9.0\Hacaton.AssemblyInfo.cs
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\obj\Debug\net9.0\Hacaton.csproj.CoreCompileInputs.cache
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\obj\Debug\net9.0\Hacaton.dll
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\obj\Debug\net9.0\refint\Hacaton.dll
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\obj\Debug\net9.0\Hacaton.pdb
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\obj\Debug\net9.0\Hacaton.genruntimeconfig.cache
+C:\Users\mardo\Desktop\WebApiDotnet\Hacaton\Hacaton\obj\Debug\net9.0\ref\Hacaton.dll

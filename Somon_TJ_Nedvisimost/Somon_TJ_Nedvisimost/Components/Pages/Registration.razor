@@ -1,0 +1,108 @@
+﻿@page "/registration"
+@using System.Net
+@using Domain.Dtos
+@using Infrastructure.Services
+@inject NavigationManager NavigationManager
+@inject IAccountService AccountService
+@rendermode InteractiveServer
+
+<!-- Подключение твоего CSS -->
+<link rel="stylesheet" href="Registration.razor.css">
+
+<h3 class="title">Регистрация</h3>
+
+<div class="register-container">
+    <div class="form-group">
+        <label>Имя</label>
+        <input @bind="firstName" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label>Фамилия</label>
+        <input @bind="lastName" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label>Логин</label>
+        <input @bind="username" class="form-control" required minlength="4" />
+    </div>
+
+    <div class="form-group">
+        <label>Email</label>
+        <input @bind="email" type="email" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label>Телефон</label>
+        <input @bind="phoneNumber" type="tel" class="form-control" pattern="^\+?\d{9,15}$" 
+               title="Введите телефон в формате +992XXXXXXXXX" />
+    </div>
+
+    <div class="form-group">
+        <label>Пароль</label>
+        <input @bind="password" type="password" class="form-control" required minlength="6"
+               pattern="^(?=.*[A-Z])(?=.*\\d)(?=.*[!@@#$%^&*]).+$"
+               title="Пароль должен содержать минимум 6 символов, одну заглавную букву, цифру и спецсимвол." />
+    </div>
+
+    <div class="form-group">
+        <label>Подтверждение пароля</label>
+        <input @bind="confirmPassword" type="password" class="form-control" required />
+    </div>
+
+    <button type="button" @onclick="HandleRegister" class="btn-register">Зарегистрироваться</button>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <p style="color:@(isSuccess ? "green" : "red")">@message</p>
+    }
+</div>
+
+@code {
+    private string firstName = string.Empty;
+    private string lastName = string.Empty;
+    private string username = string.Empty;
+    private string email = string.Empty;
+    private string phoneNumber = string.Empty;
+    private string password = string.Empty;
+    private string confirmPassword = string.Empty;
+    private string message = string.Empty;
+    private bool isSuccess;
+
+    private async Task HandleRegister()
+    {
+        if (password != confirmPassword)
+        {
+            message = "Пароли не совпадают!";
+            isSuccess = false;
+            return;
+        }
+
+        var dto = new RegisterDto
+        {
+            FirstName = firstName,
+            LastName = lastName,
+            Username = username,
+            Email = email,
+            PhoneNumber = phoneNumber,
+            Password = password,
+            ConfirmPassword = confirmPassword
+        };
+
+        var response = await AccountService.Register(dto);
+
+        if ((int)response.StatusCode == (int)HttpStatusCode.OK)
+        {
+            message = "Регистрация прошла успешно!";
+            isSuccess = true;
+            await Task.Delay(1000);
+            NavigationManager.NavigateTo("/omonstore");
+        }
+        else
+        {
+            // Показываем более информативное сообщение
+            message = $"Ошибка: {response.Message}";
+            isSuccess = false;
+        }
+    }
+}

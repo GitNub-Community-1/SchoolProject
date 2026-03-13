@@ -1,0 +1,526 @@
+﻿@* @using System.Globalization *@
+@* @using Domain.Dtos *@
+@* @using _002.AuthenticationWithMvc.Dtos *@
+@* @using FinanceHelper.Services *@
+@* @using Microsoft.AspNetCore.Components.Authorization *@
+@* @using Microsoft.AspNetCore.Components.Forms *@
+@* @using Microsoft.Extensions.Localization *@
+@* @using MudBlazor *@
+@* @using System.Resources *@
+@* @inject IStringLocalizer Localizer *@
+@* @inject NavigationManager Navigation *@
+@* @inject IAccountService AccountService *@
+@* @inject AuthenticationStateProvider AuthStateProvider *@
+@* @inject ISnackbar Snackbar *@
+@* *@
+@* <div class="nav-wrapper"> *@
+@*     <div class="nav-container"> *@
+@*         <nav class="glass-nav"> *@
+@*             <!-- левая часть: логотип --> *@
+@*             <div class="nav-left"> *@
+@*                 <a class="nav-brand" href=""> *@
+@*                     <div class="brand-icon"> *@
+@*                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> *@
+@*                             <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> *@
+@*                             <path d="M22 10v6" /> *@
+@*                             <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /> *@
+@*                         </svg> *@
+@*                     </div> *@
+@*                     <span class="brand-text">School <span class="brand-highlight">№X</span></span> *@
+@*                 </a> *@
+@*             </div> *@
+@* *@
+@*             <!-- центр: ссылки --> *@
+@*             <div class="nav-center @(isMenuOpen ? "visible" : "")" id="nav-menu"> *@
+@*                 <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseMenu"> *@
+@*                     <span class="nav-text">@Localizer["HomeTitle"]</span> *@
+@*                 </NavLink> *@
+@*                 <NavLink class="nav-link" href="about" @onclick="CloseMenu"> *@
+@*                     <span class="nav-text">@Localizer["AboutTitle"]</span> *@
+@*                 </NavLink> *@
+@*                 <NavLink class="nav-link" href="teachers" @onclick="CloseMenu"> *@
+@*                     <span class="nav-text">@Localizer["Teachers"]</span> *@
+@*                 </NavLink> *@
+@*                 <NavLink class="nav-link" href="events" @onclick="CloseMenu"> *@
+@*                     <span class="nav-text">@Localizer["Events"]</span> *@
+@*                 </NavLink> *@
+@*                 <NavLink class="nav-link" href="news" @onclick="CloseMenu"> *@
+@*                     <span class="nav-text">@Localizer["News"]</span> *@
+@*                 </NavLink> *@
+@*                 <NavLink class="nav-link" href="ai" @onclick="CloseMenu"> *@
+@*                     <span class="nav-text">@Localizer["AIChat"]</span> *@
+@*                 </NavLink> *@
+@*                 <NavLink class="nav-link" href="contacts" @onclick="CloseMenu"> *@
+@*                     <span class="nav-text">@Localizer["Contacts"]</span> *@
+@*                 </NavLink> *@
+@*             </div> *@
+@* *@
+@*             <!-- правая часть: язык, auth, админ, тема, бургер --> *@
+@*             <div class="nav-right"> *@
+@*                 <MudSelect T="string" @bind-Value="currentLang" Dense="true" AnchorOrigin="Origin.TopCenter" TransformOrigin="Origin.TopCenter" Class="lang-select" Style="width:80px;"> *@
+@*                     @foreach (var lang in languages) *@
+@*                     { *@
+@*                         <MudSelectItem Value="@lang">@lang.ToUpper()</MudSelectItem> *@
+@*                     } *@
+@*                 </MudSelect> *@
+@* *@
+@*                 @if (!isAuthenticated) *@
+@*                 { *@
+@*                     <MudButton Variant="Variant.Text" OnClick="() => showLogin = true">@Localizer["Login"]</MudButton> *@
+@*                     <MudButton Variant="Variant.Text" OnClick="() => showRegister = true">@Localizer["Register"]</MudButton> *@
+@*                 } *@
+@*                 else *@
+@*                 { *@
+@*                     <MudMenu Icon="@Icons.Material.Filled.AccountCircle" Dense="true"> *@
+@*                         <MudMenuItem OnClick="Logout">@Localizer["Logout"]</MudMenuItem> *@
+@*                         <MudMenuItem Href="/admin">@Localizer["AdminPanel"]</MudMenuItem> *@
+@*                     </MudMenu> *@
+@*                 } *@
+@* *@
+@*                 <a href="admin" class="admin-btn"> *@
+@*                     <span class="admin-text">Admin</span> *@
+@*                 </a> *@
+@*                 <button class="theme-toggle" @onclick="ToggleTheme"> *@
+@*                     <span class="theme-icon">@(isDark ? "🌙" : "☀️")</span> *@
+@*                 </button> *@
+@*                 <button class="burger-menu" @onclick="ToggleMenu"> *@
+@*                     <span class="burger-icon"></span> *@
+@*                     <span class="burger-icon"></span> *@
+@*                     <span class="burger-icon"></span> *@
+@*                 </button> *@
+@*             </div> *@
+@*         </nav> *@
+@*     </div> *@
+@* </div> *@
+@* *@
+@* <div class="menu-overlay" style="@(isMenuOpen ? "display: block;" : "display: none;")" @onclick="CloseMenu"></div> *@
+@* *@
+@* <!-- логин / регистрация / забыли пароль --> *@
+@* <MudDialog @bind-IsOpen="showLogin" MaxWidth="MaxWidth.Small"> *@
+@*     <DialogContent> *@
+@*         <MudText Typo="Typo.h6">@Localizer["Login"]</MudText> *@
+@*         <MudForm @ref="loginForm" OnValidSubmit="PerformLogin"> *@
+@*             <MudTextField @bind-Value="loginModel.Username" Label="@Localizer["Username"]" Required="true" /> *@
+@*             <MudTextField @bind-Value="loginModel.Password" Label="@Localizer["Password"]" InputType="InputType.Password" Required="true" /> *@
+@*             <MudButton Type="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">@Localizer["Login"]</MudButton> *@
+@*             <MudButton Variant="Variant.Text" Color="Color.Secondary" OnClick="()=>{ showLogin=false; showForgot=true; }">@Localizer["ForgotPassword"]</MudButton> *@
+@*         </MudForm> *@
+@*     </DialogContent> *@
+@* </MudDialog> *@
+@* *@
+@* <MudDialog @bind-IsOpen="showRegister" MaxWidth="MaxWidth.Small"> *@
+@*     <DialogContent> *@
+@*         <MudText Typo="Typo.h6">@Localizer["Register"]</MudText> *@
+@*         <MudForm @ref="registerForm" OnValidSubmit="PerformRegister"> *@
+@*             <MudTextField @bind-Value="registerModel.Username" Label="@Localizer["Username"]" Required="true" /> *@
+@*             <MudTextField @bind-Value="registerModel.Email" Label="@Localizer["Email"]" Required="true" /> *@
+@*             <MudTextField @bind-Value="registerModel.Password" Label="@Localizer["Password"]" InputType="InputType.Password" Required="true" /> *@
+@*             <MudTextField @bind-Value="registerModel.FirstName" Label="@Localizer["FirstName"]" /> *@
+@*             <MudTextField @bind-Value="registerModel.LastName" Label="@Localizer["LastName"]" /> *@
+@*             <MudButton Type="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">@Localizer["Register"]</MudButton> *@
+@*         </MudForm> *@
+@*     </DialogContent> *@
+@* </MudDialog> *@
+@* *@
+@* <MudDialog @bind-IsOpen="showForgot" MaxWidth="MaxWidth.Small"> *@
+@*     <DialogContent> *@
+@*         <MudText Typo="Typo.h6">@Localizer["ForgotPassword"]</MudText> *@
+@*         <MudForm @ref="forgotForm" OnValidSubmit="PerformForgot"> *@
+@*             <MudTextField @bind-Value="forgotEmail" Label="@Localizer["Email"]" Required="true" /> *@
+@*             <MudButton Type="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">@Localizer["SendReset"]</MudButton> *@
+@*         </MudForm> *@
+@*     </DialogContent> *@
+@* </MudDialog> *@
+@* *@
+@* @code { *@
+@*     private bool isMenuOpen = false; *@
+@*     private bool isDark = false; *@
+@*     private bool showLogin = false; *@
+@*     private bool showRegister = false; *@
+@*     private bool showForgot = false; *@
+@* *@
+@*     private bool isAuthenticated = false; *@
+@*     private LoginDto loginModel = new(); *@
+@*     private RegisterDto registerModel = new(); *@
+@*     private string forgotEmail; *@
+@* *@
+@*     private MudForm loginForm; *@
+@*     private MudForm registerForm; *@
+@*     private MudForm forgotForm; *@
+@* *@
+@*     private IEnumerable<string> languages = new[] { "en", "ru", "tg" }; *@
+@*     private string currentLang = CultureInfo.CurrentCulture.TwoLetterISOLanguageName; *@
+@* *@
+@*     protected override async Task OnInitializedAsync() *@
+@*     { *@
+@*         var authState = await AuthStateProvider.GetAuthenticationStateAsync(); *@
+@*         isAuthenticated = authState.User.Identity?.IsAuthenticated ?? false; *@
+@*     } *@
+@* *@
+@*     private void ToggleMenu() *@
+@*     { *@
+@*         isMenuOpen = !isMenuOpen; *@
+@*     } *@
+@* *@
+@*     private void CloseMenu() *@
+@*     { *@
+@*         if (isMenuOpen) *@
+@*         { *@
+@*             isMenuOpen = false; *@
+@*             StateHasChanged(); *@
+@*         } *@
+@*     } *@
+@* *@
+@*     private void ToggleTheme() *@
+@*     { *@
+@*         isDark = !isDark; *@
+@*     } *@
+@* *@
+@*     private async Task PerformLogin() *@
+@*     { *@
+@*         var res = await AccountService.LoginAsync(loginModel); *@
+@*         if (res.IsSuccess) *@
+@*         { *@
+@*             showLogin = false; *@
+@*             Navigation.NavigateTo("/", true); *@
+@*         } *@
+@*         else *@
+@*         { *@
+@*             Snackbar.Add(res.Message ?? "Error", Severity.Error); *@
+@*         } *@
+@*     } *@
+@* *@
+@*     private async Task PerformRegister() *@
+@*     { *@
+@*         var res = await AccountService.RegisterAsync(registerModel); *@
+@*         if (res.IsSuccess) *@
+@*         { *@
+@*             Snackbar.Add("Registration successful, please log in", Severity.Success); *@
+@*             showRegister = false; *@
+@*             showLogin = true; *@
+@*         } *@
+@*         else *@
+@*         { *@
+@*             Snackbar.Add(string.Join(", ", res.Errors ?? new List<string>()), Severity.Error); *@
+@*         } *@
+@*     } *@
+@* *@
+@*     private async Task PerformForgot() *@
+@*     { *@
+@*         var res = await AccountService.ForgotPasswordAsync(forgotEmail); *@
+@*         if (res.IsSuccess) *@
+@*         { *@
+@*             Snackbar.Add(res.Message ?? "Email sent", Severity.Success); *@
+@*             showForgot = false; *@
+@*         } *@
+@*         else *@
+@*         { *@
+@*             Snackbar.Add(res.Message ?? "Error", Severity.Error); *@
+@*         } *@
+@*     } *@
+@* *@
+@*     private void Logout() *@
+@*     { *@
+@*         Navigation.NavigateTo("/account/logout", true); *@
+@*     } *@
+@* *@
+@*     private void SwitchLang(string lang) *@
+@*     { *@
+@*         currentLang = lang; *@
+@*         var uri = Navigation.Uri; *@
+@*         var cultureQuery = $"?culture={lang}&ui-culture={lang}"; *@
+@*         Navigation.NavigateTo(uri.Split('?')[0] + cultureQuery, forceLoad: true); *@
+@*     } *@
+@* } *@
+@* *@
+@* <style> *@
+@*     /* ===== ОБЕРТКА НАВБАРА (ПРИКЛЕЕНА К ВЕРХУ) ===== */ *@
+@*     .nav-wrapper { *@
+@*         position: fixed; *@
+@*         top: 0; *@
+@*         left: 0; *@
+@*         right: 0; *@
+@*         z-index: 1000; *@
+@*         padding: 15px 15px 0 15px; /* Как в твоем HTML */ *@
+@*         pointer-events: none; *@
+@*     } *@
+@* *@
+@*     .nav-container { *@
+@*         max-width: 1400px; *@
+@*         margin: 0 auto; *@
+@*         pointer-events: auto; *@
+@*     } *@
+@* *@
+@*     /* ===== ОСНОВНОЙ СТЕКЛЯННЫЙ НАВБАР ===== */ *@
+@*     .glass-nav { *@
+@*         display: flex; *@
+@*         justify-content: space-between; *@
+@*         align-items: center; *@
+@*         padding: 12px 16px; /* Как в твоем HTML */ *@
+@*         background: rgba(255, 255, 255, 0.3); *@
+@*         backdrop-filter: blur(40px); *@
+@*         -webkit-backdrop-filter: blur(20px); *@
+@*         border-radius: 100px; *@
+@*         border: 1px solid rgba(255, 255, 255, 0.2); *@
+@*         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); *@
+@*         transition: all 0.3s ease; *@
+@*     } *@
+@* *@
+@*     /* ===== ЛЕВАЯ ЧАСТЬ С ЛОГОТИПОМ ===== */ *@
+@*     .nav-left { *@
+@*         flex: 0 0 auto; *@
+@*     } *@
+@* *@
+@*     .nav-brand { *@
+@*         display: flex; *@
+@*         align-items: center; *@
+@*         gap: 8px; *@
+@*         text-decoration: none; *@
+@*         color: #2c3e50; *@
+@*         font-weight: 600; *@
+@*         font-size: 1.2rem; *@
+@*     } *@
+@* *@
+@*     .brand-icon { *@
+@*         width: 36px; *@
+@*         height: 36px; *@
+@*         background: rgba(255, 255, 255, 0.5); *@
+@*         border-radius: 10px; *@
+@*         display: flex; *@
+@*         align-items: center; *@
+@*         justify-content: center; *@
+@*         border: 1px solid rgba(255, 255, 255, 0.3); *@
+@*     } *@
+@* *@
+@*     .brand-icon svg { *@
+@*         width: 20px; *@
+@*         height: 20px; *@
+@*         color: #4361ee; *@
+@*     } *@
+@* *@
+@*     .brand-text { *@
+@*         background: linear-gradient(135deg, #2c3e50, #3498db); *@
+@*         -webkit-background-clip: text; *@
+@*         -webkit-text-fill-color: transparent; *@
+@*         background-clip: text; *@
+@*     } *@
+@* *@
+@*     .brand-highlight { *@
+@*         background: linear-gradient(135deg, #3498db, #2ecc71); *@
+@*         -webkit-background-clip: text; *@
+@*         -webkit-text-fill-color: transparent; *@
+@*         background-clip: text; *@
+@*     } *@
+@* *@
+@*     /* ===== ЦЕНТРАЛЬНАЯ ЧАСТЬ С НАВИГАЦИЕЙ ===== */ *@
+@*     .nav-center { *@
+@*         display: flex; *@
+@*         align-items: center; *@
+@*         gap: 4px; *@
+@*     } *@
+@* *@
+@*     /* ===== СТИЛИ ДЛЯ ССЫЛОК (ТОЛЬКО ТЕКСТ) ===== */ *@
+@*     .nav-link { *@
+@*         display: flex; *@
+@*         align-items: center; *@
+@*         padding: 8px 18px; /* Компактно, без эмоджи */ *@
+@*         border-radius: 50px; *@
+@*         color: #2c3e50; *@
+@*         text-decoration: none; *@
+@*         font-weight: 500; *@
+@*         font-size: 0.95rem; *@
+@*         transition: all 0.2s ease; *@
+@*         background: transparent; *@
+@*         white-space: nowrap; *@
+@*         border: 1px solid transparent; *@
+@*     } *@
+@* *@
+@*     .nav-link:hover { *@
+@*         background: rgba(255, 255, 255, 0.3); *@
+@*         transform: translateY(-2px); *@
+@*     } *@
+@* *@
+@*     .nav-link.active { *@
+@*         background: rgba(52, 152, 219, 0.2); *@
+@*         color: #3498db; *@
+@*         border-color: rgba(52, 152, 219, 0.2); *@
+@*     } *@
+@* *@
+@*     .nav-text { *@
+@*         font-size: 0.95rem; *@
+@*     } *@
+@* *@
+@*     /* ===== ПРАВАЯ ЧАСТЬ С КНОПКАМИ ===== */ *@
+@*     .nav-right { *@
+@*         display: flex; *@
+@*         align-items: center; *@
+@*         gap: 12px; *@
+@*     } *@
+@* *@
+@*     .lang-select { *@
+@*         min-width: 60px; *@
+@*     } *@
+@* *@
+@*     /* Кнопка администратора (только текст) */ *@
+@*     .admin-btn { *@
+@*         display: flex; *@
+@*         align-items: center; *@
+@*         padding: 8px 18px; *@
+@*         background: rgba(255, 255, 255, 0.2); *@
+@*         backdrop-filter: blur(10px); *@
+@*         border: 1px solid rgba(255, 255, 255, 0.2); *@
+@*         border-radius: 50px; *@
+@*         color: #2c3e50; *@
+@*         text-decoration: none; *@
+@*         font-weight: 500; *@
+@*         font-size: 0.9rem; *@
+@*         transition: all 0.2s ease; *@
+@*     } *@
+@* *@
+@*     .admin-btn:hover { *@
+@*         background: rgba(255, 255, 255, 0.3); *@
+@*         transform: translateY(-2px); *@
+@*     } *@
+@* *@
+@*     .admin-text { *@
+@*         font-size: 0.9rem; *@
+@*     } *@
+@* *@
+@*     /* Кнопка темы */ *@
+@*     .theme-toggle { *@
+@*         width: 36px; *@
+@*         height: 36px; *@
+@*         border-radius: 50%; *@
+@*         border: 1px solid rgba(255, 255, 255, 0.2); *@
+@*         background: rgba(255, 255, 255, 0.2); *@
+@*         backdrop-filter: blur(10px); *@
+@*         cursor: pointer; *@
+@*         display: flex; *@
+@*         align-items: center; *@
+@*         justify-content: center; *@
+@*         font-size: 1.2rem; *@
+@*         transition: all 0.2s ease; *@
+@*     } *@
+@* *@
+@*     .theme-toggle:hover { *@
+@*         background: rgba(255, 255, 255, 0.3); *@
+@*         transform: rotate(180deg); *@
+@*     } *@
+@*      *@
+@*     /* Бургер меню */ *@
+@*     .burger-menu { *@
+@*         display: none; *@
+@*         width: 36px; *@
+@*         height: 36px; *@
+@*         border: 1px solid rgba(255, 255, 255, 0.2); *@
+@*         background: rgba(255, 255, 255, 0.2); *@
+@*         backdrop-filter: blur(10px); *@
+@*         border-radius: 50%; *@
+@*         cursor: pointer; *@
+@*         flex-direction: column; *@
+@*         justify-content: center; *@
+@*         align-items: center; *@
+@*         gap: 6px; *@
+@*     } *@
+@* *@
+@*     .burger-icon { *@
+@*         width: 18px; *@
+@*         height: 2px; *@
+@*         background: #2c3e50; *@
+@*         border-radius: 2px; *@
+@*         transition: all 0.3s ease; *@
+@*     } *@
+@* *@
+@*     .burger-menu:hover .burger-icon { *@
+@*         background: #3498db; *@
+@*     } *@
+@* *@
+@*     /* ===== ОВЕРЛЕЙ ДЛЯ МОБИЛЬНОГО МЕНЮ ===== */ *@
+@*     .menu-overlay { *@
+@*         position: fixed; *@
+@*         top: 0; *@
+@*         left: 0; *@
+@*         right: 0; *@
+@*         bottom: 0; *@
+@*         background: rgba(0, 0, 0, 0.3); *@
+@*         backdrop-filter: blur(5px); *@
+@*         z-index: 999; *@
+@*         display: none; *@
+@*     } *@
+@* *@
+@*     /* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */ *@
+@*     @@media (max-width: 768px) { *@
+@*         .nav-wrapper { *@
+@*             padding: 10px 10px 0 10px; *@
+@*         } *@
+@* *@
+@*         .glass-nav { *@
+@*             padding: 8px 12px; *@
+@*         } *@
+@* *@
+@*         .brand-text { *@
+@*             display: none; *@
+@*         } *@
+@* *@
+@*         .brand-icon { *@
+@*             width: 32px; *@
+@*             height: 32px; *@
+@*         } *@
+@* *@
+@*         .brand-icon svg { *@
+@*             width: 18px; *@
+@*             height: 18px; *@
+@*         } *@
+@* *@
+@*         .nav-center { *@
+@*             position: fixed; *@
+@*             top: 0; *@
+@*             right: -280px; *@
+@*             width: 280px; *@
+@*             height: 100vh; *@
+@*             background: rgba(255, 255, 255, 0.95); *@
+@*             backdrop-filter: blur(20px); *@
+@*             flex-direction: column; *@
+@*             align-items: stretch; *@
+@*             padding: 70px 20px 30px; *@
+@*             gap: 8px; *@
+@*             transition: right 0.3s ease; *@
+@*             box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1); *@
+@*             z-index: 1000; *@
+@*         } *@
+@* *@
+@*         .nav-center.visible { *@
+@*             right: 0; *@
+@*         } *@
+@* *@
+@*         .nav-link { *@
+@*             padding: 12px 16px; *@
+@*             border-radius: 8px; *@
+@*             font-size: 1rem; *@
+@*         } *@
+@* *@
+@*         .burger-menu { *@
+@*             display: flex; *@
+@*         } *@
+@* *@
+@*         .admin-text { *@
+@*             display: none; *@
+@*         } *@
+@* *@
+@*         .admin-btn { *@
+@*             padding: 8px; *@
+@*             border-radius: 50%; *@
+@*         } *@
+@*     } *@
+@* *@
+@*     /* ===== ПОДДЕРЖКА СТАРЫХ БРАУЗЕРОВ ===== */ *@
+@*     @@supports not (backdrop-filter: blur(20px)) { *@
+@*         .glass-nav { *@
+@*             background: rgba(255, 255, 255, 0.95); *@
+@*         } *@
+@* *@
+@*         .nav-center { *@
+@*             background: white; *@
+@*         } *@
+@*     } *@
+@* </style> *@
